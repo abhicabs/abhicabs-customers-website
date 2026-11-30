@@ -108,7 +108,8 @@ export default function ServiceStripSection({ onSelect, activeMode }) {
 function ServiceCard({ item, active, onSelect, className = "" }) {
   const Tag = item.href ? m.a : m.button;
   const tagProps = item.href
-    ? { href: item.href, onClick: () => onSelect(item.mode), "aria-current": active ? "true" : undefined }
+    // A card with its own page (Group / Coach → /booking-search?type=group) just follows its link.
+    ? { href: item.href, "aria-current": active ? "true" : undefined }
     : { type: "button", onClick: () => onSelect(item.mode), "aria-pressed": active };
 
   return (

@@ -16,6 +16,7 @@ import PromoBannersSection from "../../src/components/PromoBannersSection";
 import FreeCancellationBannerSection from "../../src/components/FreeCancellationBannerSection";
 import GroupTransportBannerSection from "../../src/components/GroupTransportBannerSection";
 import ServiceStripSection from "../../src/components/ServiceStripSection";
+import { scrollToBooking } from "../../src/components/ServiceBooking";
 import FleetCarouselSection from "../../src/components/FleetCarouselSection";
 import HeroSection from "../../src/components/HeroSection";
 import { ROUTES, POPULAR_ROUTES } from "../../src/data/mockData";
@@ -167,7 +168,7 @@ export default function Page() {
     setActiveMode(mode);
     setWidgetProps({ initialMode: mode, presetPickup: "", presetDrop: "" });
     setWidgetKey(mode + "-" + Date.now());
-    setTimeout(() => document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" }), 50);
+    scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
   }
 
   // Arriving with ?mode=one-way (etc.) — e.g. from the Group/Coach browse
@@ -192,7 +193,7 @@ export default function Page() {
         presetJourney: journeyToEdit,
       });
       setWidgetKey("edit-" + journeyIdToEdit);
-      setTimeout(() => document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" }), 50);
+      scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
       return;
     }
     const requestedMode = pageContext.urlParsed?.search?.mode;
@@ -204,7 +205,7 @@ export default function Page() {
     setActiveMode("one-way");
     setWidgetProps({ initialMode: "one-way", presetPickup: route.from, presetDrop: route.to });
     setWidgetKey("route-" + Date.now());
-    setTimeout(() => document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" }), 50);
+    scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
   }
 
   // ── CMS-driven homepage layout ──────────────────────────────────────────
