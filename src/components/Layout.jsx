@@ -28,6 +28,30 @@ export default function Layout({ children }) {
     rehydrateStore();
   }, []);
 
+  // Arriving on a page from another page (a link, a redirect, or a fresh load of an address
+  // with a #section) always shows it from the top, so the hero is never cut off. Links that end
+  // in "#routes", "#booking", "#contact-form"… would otherwise make the browser jump past it.
+  // Same-page "#…" links (no page change) and Back/Forward (which restore your position) are
+  // left alone, and it stops at once if the visitor starts scrolling themselves.
+  useEffect(() => {
+    if (typeof window === "undefined" || pageCtx.isHistoryNavigation) return undefined;
+    if (!window.location.hash) return undefined; // without a #section, arrival is already at the top
+    let cancelled = false;
+    const toTop = () => { if (!cancelled) window.scrollTo({ top: 0, left: 0, behavior: "instant" }); };
+    const stop = () => { cancelled = true; };
+    const opts = { passive: true, once: true };
+    window.addEventListener("wheel", stop, opts);
+    window.addEventListener("touchstart", stop, opts);
+    window.addEventListener("keydown", stop, opts);
+    toTop();
+    const timers = [60, 250, 600, 1200].map((ms) => setTimeout(toTop, ms)); // outlast the browser's own late jump
+    return () => {
+      cancelled = true; timers.forEach(clearTimeout);
+      window.removeEventListener("wheel", stop); window.removeEventListener("touchstart", stop); window.removeEventListener("keydown", stop);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageCtx.urlOriginal]);
+
   // Home page only: card spotlight + 3D tilt and button click ripple (original behaviour).
   useEffect(() => {
     if (!isHome || typeof window === "undefined") return;

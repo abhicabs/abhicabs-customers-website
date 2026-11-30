@@ -29,11 +29,12 @@ const routeExtras = (to) => {
 export default function OneWayOutstation({ cfg }) {
   const [booking, setBooking] = useState({ key: "one-way", journey: null });
   const book = (journey) => { setBooking({ key: `b-${Date.now()}`, journey }); scrollToBooking(); };
-  // Arriving with ?from=…&to=… (e.g. "Book Route" on the home page): open the form with that route filled in.
+  // Arriving with ?from=…&to=… (e.g. "Book Route" on the home page): the form opens with that route
+  // filled in. No scroll — a visitor arriving from another page always sees the full hero first.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const pickup = q.get("from"), drop = q.get("to");
-    if (pickup || drop) book({ tripType: "one-way", pickup: pickup || "", drop: drop || "" });
+    if (pickup || drop) setBooking({ key: `arrive-${Date.now()}`, journey: { tripType: "one-way", pickup: pickup || "", drop: drop || "" } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

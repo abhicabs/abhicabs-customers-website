@@ -74,7 +74,7 @@ const COVERAGE = {
 const JOURNEY_CATEGORIES = [
   // href: the page each tile opens
   { label: "Weekend Escapes",   img: "/images/weekend.webp",   href: "/round-trip-cabs" },
-  { label: "Business Travel",   img: "/images/bussiness.webp", href: "/services/corporate-car-rental" },
+  { label: "Business Travel",   img: "/images/plan-journey-one-way-trip.webp", href: "/services/corporate-car-rental" },
   { label: "Airport Transfers",  img: "/images/airport.webp",  href: "/airport-taxi" },
   { label: "Family Trips",      img: "/images/family.webp",    href: "/one-way-cabs" },
   { label: "Corporate Travel",  img: "/images/corporate.webp", href: "/services/corporate-car-rental" },
@@ -161,7 +161,9 @@ export default function Page() {
   // never backed by a real trip type). That tab has been removed entirely;
   // every "Request Group Quote" / "Group / Coach" trigger across the page
   // now scrolls to the real, working Contact form instead.
-  function bookMode(mode) {
+  // scroll: true for clicks on this page; false when the page was just opened with ?mode=…,
+  // so a visitor arriving from another page always sees the full hero first.
+  function bookMode(mode, { scroll = true } = {}) {
     if (mode === "group-coach") {
       // the old on-page contact form is gone — group/coach quotes go to the real contact form
       if (typeof window !== "undefined") window.location.href = "/contact?subject=booking#contact-form";
@@ -170,7 +172,7 @@ export default function Page() {
     setActiveMode(mode);
     setWidgetProps({ initialMode: mode, presetPickup: "", presetDrop: "" });
     setWidgetKey(mode + "-" + Date.now());
-    scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
+    if (scroll) scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
   }
 
   // Arriving with ?mode=one-way (etc.) — e.g. from the Group/Coach browse
@@ -195,11 +197,10 @@ export default function Page() {
         presetJourney: journeyToEdit,
       });
       setWidgetKey("edit-" + journeyIdToEdit);
-      scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
-      return;
+      return; // prefilled in place — no scroll on arrival, the hero stays fully visible
     }
     const requestedMode = pageContext.urlParsed?.search?.mode;
-    if (requestedMode) bookMode(requestedMode);
+    if (requestedMode) bookMode(requestedMode, { scroll: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
