@@ -28,6 +28,29 @@ export default function Layout({ children }) {
     rehydrateStore();
   }, []);
 
+  // Safety net for site images served from Cloudinary: if one fails to load (e.g. a new image was
+  // deployed before `npm run images:upload` was run), show the same file from public/images instead
+  // of a broken image. ".../image/upload/<transform>/abhicabs/places/x-600_webp" -> "/images/places/x-600.webp".
+  // Only the site's own images (folder "abhicabs") — CMS uploads have no local copy. One retry per image.
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const RE = /res\.cloudinary\.com\/[^/]+\/image\/upload\/(?:[^/]*\/)*?abhicabs\/(.+)_([a-z0-9]+)(?:[?#].*)?$/i;
+    const fallBack = (img) => {
+      if (!(img instanceof HTMLImageElement) || img.dataset.localFallback) return;
+      const m = (img.currentSrc || img.src || "").match(RE);
+      if (!m) return;
+      img.dataset.localFallback = "1";
+      img.parentElement?.tagName === "PICTURE" && img.parentElement.querySelectorAll("source").forEach((s) => s.remove());
+      img.removeAttribute("srcset"); // its other sizes point at Cloudinary too
+      img.src = `/images/${m[1]}.${m[2]}`;
+    };
+    const onError = (e) => fallBack(e.target);
+    window.addEventListener("error", onError, true); // image errors don't bubble — listen in the capture phase
+    // images that already failed before this ran (e.g. in the first HTML, before the site's code loaded)
+    document.querySelectorAll("img").forEach((img) => { if (img.complete && img.naturalWidth === 0) fallBack(img); });
+    return () => window.removeEventListener("error", onError, true);
+  }, []);
+
   // Arriving on a page from another page (a link, a redirect, or a fresh load of an address
   // with a #section) always shows it from the top, so the hero is never cut off. Links that end
   // in "#routes", "#booking", "#contact-form"… would otherwise make the browser jump past it.

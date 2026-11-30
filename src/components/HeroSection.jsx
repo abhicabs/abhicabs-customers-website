@@ -187,7 +187,7 @@ export default function HeroSection({ widgetKey, widgetProps, onModeChange }) {
               position: "relative",
               maxWidth: 1280,
               margin: "0 auto",
-              padding: "clamp(52px,7vw,80px) 22px clamp(44px,5.5vw,64px)",
+              padding: "clamp(28px,min(7vw,7vh),72px) 22px clamp(44px,5.5vw,64px)", // top space follows the screen height too, so the whole hero fits the first screen
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
