@@ -213,7 +213,8 @@ export default function HeroSection({ widgetKey, widgetProps, onModeChange }) {
                 }}
               >
                 <m.span variants={headlineLine} style={{ display: "inline" }}>
-                  {heroTitle}
+                  {/* non-breaking space keeps a trailing "–" with the last word, so a line never starts with it */}
+                  {String(heroTitle).replace(/ ([–—-])\s*$/, "\u00A0$1")}
                 </m.span>{" "}
                 <m.span
                   variants={headlineLine}
@@ -306,7 +307,7 @@ export default function HeroSection({ widgetKey, widgetProps, onModeChange }) {
               style={{
                 width: "100%",
                 maxWidth: 1120,
-                marginTop: "clamp(30px,4.5vw,48px)",
+                marginTop: "clamp(16px,1.8vw,24px)", // sits right under the feature badges
                 background: "#fff",
                 borderRadius: 22,
                 boxShadow: "0 30px 80px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06)",

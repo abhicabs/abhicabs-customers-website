@@ -596,17 +596,17 @@ img.vehicle-photo--thumb { padding: 3px; }
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── Hero headline ────────────────────────────────────────────────────────────
-   The accent line ("Travel Comfortably.") was white-space:nowrap with a 38px
-   floor from clamp(38px,6vw,74px). On phones under ~400px that single line is
-   wider than the screen, and because html/body hide horizontal overflow it was
-   silently clipped on the right instead of scrolling. Scale the whole headline
-   down fluidly below 400px and let the accent wrap only as a last resort, so it
-   is never cut off; at 400px and up the designed look is kept exactly. */
-.hero-h1 { font-size: clamp(27px, 7.4vw, 74px) !important; }
+   Sized for the full SEO headline ("Cab Booking Services – Local, Airport &
+   Outstation Cabs"), which is about twice as long as the old one. The gold
+   accent may wrap at any width (forcing it onto one line cut it off on screens
+   ~400–750px wide), lines are balanced so no word is left alone, and the size
+   keeps the booking form in view on common laptop screens. */
+.hero-h1 { font-size: clamp(26px, 7vw, 36px) !important; text-wrap: balance; }
 .hero-h1-accent { white-space: normal !important; }
-@media (min-width: 400px) {
-  .hero-h1 { font-size: clamp(38px, 6vw, 74px) !important; }
-  .hero-h1-accent { white-space: nowrap !important; }
+@media (min-width: 640px) {
+  .hero-h1 { font-size: clamp(34px, 3.7vw, 56px) !important; }
+  /* gold phrase starts its own line ("Cab Booking Services –" / "Local, Airport & Outstation Cabs") */
+  .hero-h1-accent { display: block !important; }
 }
 
 /* ── Booking-request form ─────────────────────────────────────────────────────
