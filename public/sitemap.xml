@@ -1,119 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Generated 2026-11-23T11:20:20.110Z by scripts/generate-sitemap.js -->
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
   <url>
-    <loc>https://abhicabs24x7.com/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+       <loc>https://abhicabs24x7.com/</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>1.0000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/services</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/contact</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/one-way-cabs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/local-car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/round-trip-cabs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/our-vehicles</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/local-car-rental</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/one-way-cabs</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/services/local/bangalore</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/airport-taxi</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/airport-taxi</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/round-trip-cabs</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/services/corporate</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/blogs</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/bangalore/car-rental</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/cancellation</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/vehicles/tempo-traveller</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+       <loc>https://abhicabs24x7.com/mangaluru/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/our-vehicles</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/visakhapatnam/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+       <loc>https://abhicabs24x7.com/tirupati/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/contact</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+       <loc>https://abhicabs24x7.com/pune/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/blogs</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
+       <loc>https://abhicabs24x7.com/bangalore/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/cancellation</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+       <loc>https://abhicabs24x7.com/hyderabad/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/privacy</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+       <loc>https://abhicabs24x7.com/mumbai/car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/terms</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
+       <loc>https://abhicabs24x7.com/services/corporate-car-rental</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/mangaluru/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/vehicles/tempo-traveller</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/tirupati/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/about</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/pune/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/services</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/visakhapatnam/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/privacy</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
   <url>
-    <loc>https://abhicabs24x7.com/hyderabad/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://abhicabs24x7.com/mumbai/car-rental</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+       <loc>https://abhicabs24x7.com/terms</loc>
+       <lastmod>2026-11-30T05:21:25+00:00</lastmod>
+       <priority>0.8000</priority>
   </url>
 </urlset>
