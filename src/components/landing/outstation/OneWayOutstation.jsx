@@ -53,19 +53,27 @@ export default function OneWayOutstation({ cfg }) {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0">
           <img fetchPriority="high" src="/images/hero-hill-road.webp" srcSet="/images/hero-hill-road-900.webp 900w, /images/hero-hill-road.webp 1672w" sizes="100vw" alt={cfg.hero?.alt || ""} className="w-full h-full object-cover ac-kenburns" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 60%" }} />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
-          <div aria-hidden className="ac-hero-glow absolute -left-24 -bottom-24 w-[420px] h-[420px] rounded-full" style={{ background: "radial-gradient(circle,rgba(255,213,79,.22),transparent 65%)" }} />
+          {/* same centered overlay, vignette and glow as the other service pages (PageHero center) */}
+          <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg,rgba(8,8,8,.9) 0%,rgba(8,8,8,.55) 38%,rgba(8,8,8,.5) 60%,rgba(8,8,8,.9) 100%)" }} />
+          <div aria-hidden className="absolute inset-0" style={{ background: "radial-gradient(ellipse 75% 65% at 50% 42%, transparent 35%, rgba(0,0,0,.55) 100%)" }} />
+          <div aria-hidden className="ac-hero-glow absolute rounded-full pointer-events-none" style={{ top: "8%", left: "50%", width: "min(720px,90vw)", height: "min(420px,55vw)", translate: "-50% 0", background: "radial-gradient(ellipse,rgba(255,213,79,.14),transparent 68%)" }} />
           <div aria-hidden className="ac-hero-sweep absolute inset-0" />
+          <div aria-hidden className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#FFD54F]/50 to-transparent" />
         </div>
-        <div className="relative max-w-[1264px] mx-auto px-6 py-20 md:py-32">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13.5px] mb-3.5 text-white/60">
+        <div className="relative max-w-[1264px] mx-auto px-5 sm:px-6 py-[clamp(36px,5vw,72px)] flex flex-col items-center text-center">
+          <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-2 text-[13.5px] mb-3.5 text-white/60">
             <a href="/" className="font-semibold hover:text-white">Home</a><span>/</span><span>One Way Cabs</span>
           </nav>
-          <h1 className="ac-hero-fade-up text-[32px] md:text-[52px] font-bold tracking-tight text-white leading-tight max-w-[1200px]" style={{ textShadow: "0 4px 30px rgba(0,0,0,.45)" }}>
+          <h1 className="ac-hero-fade-up text-white font-extrabold tracking-tight leading-[1.1] [text-wrap:balance] max-w-[1200px]" style={{ fontSize: "clamp(28px,4.2vw,50px)", letterSpacing: "-0.03em", textShadow: "0 4px 30px rgba(0,0,0,.45)" }}>
             {h1Main}{h1Accent && <> – <span className="ac-gold-shimmer">{h1Accent}</span></>}
           </h1>
-          {cfg.hero?.subheading && <h2 className="ac-hero-fade-up ac-hero-fade-up-delay mt-3 text-[17px] md:text-[21px] font-semibold text-[#FFD54F]">{cfg.hero.subheading}</h2>}
-          <div className="ac-hero-fade-up ac-hero-fade-up-delay2 mt-10">
+          {cfg.hero?.subheading && (
+            <h2 className="ac-hero-fade-up ac-hero-fade-up-delay mt-3 font-bold leading-snug [text-wrap:balance]" style={{ fontSize: "clamp(17px,1.9vw,23px)" }}>
+              <span className="ac-gold-shimmer">{cfg.hero.subheading}</span>
+            </h2>
+          )}
+          {cfg.hero?.subheading && <span aria-hidden className="ac-hero-fade-up ac-hero-fade-up-delay block h-[3px] w-16 mt-4 rounded-full bg-gradient-to-r from-[#E6AC00] via-[#FFD54F] to-[#E6AC00]" />}
+          <div className="ac-hero-fade-up ac-hero-fade-up-delay2 w-full mt-8 text-left">
             <ServiceBooking widgetKey={booking.key} initialMode="one-way" presetJourney={booking.journey} />
           </div>
         </div>
