@@ -229,7 +229,9 @@ export function RouteBoard({ eyebrow, title, sub, description, note, ctaLabel, r
                 <span className="inline-flex items-center gap-1.5"><MapPin size={15} aria-hidden />{r.km} km</span>
                 <span className="inline-flex items-center gap-1.5"><Clock size={15} aria-hidden />~{r.hr} hrs</span>
               </p>
-              <Button size="sm" variant="outlineInverse" className="group-hover:bg-primary! group-hover:text-text! group-hover:border-primary!"
+              {/* Drawn above the floating photo (z-20) so it's never covered; the photo hides while the pointer is on it. */}
+              <Button size="sm" variant="outlineInverse" className="relative z-30 group-hover:bg-primary! group-hover:text-text! group-hover:border-primary!"
+                onMouseEnter={() => setHover(null)} onMouseLeave={() => setHover(r.to)}
                 onClick={() => onBook({ tripType: "one-way", pickup: r.from, drop: r.to })} aria-label={`Get fare from ${r.from} to ${r.to}`}>
                 Get fare
               </Button>

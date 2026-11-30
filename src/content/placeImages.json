@@ -134,6 +134,14 @@
     "height": 450,
     "locked": true
   },
+  "Hyderabad/Keesaragutta Temple": {
+    "src": "/images/places/keesaragutta-temple-hyderabad-card-300.webp",
+    "srcSet": "/images/places/keesaragutta-temple-hyderabad-card-300.webp 300w",
+    "width": 300,
+    "height": 375,
+    "locked": true,
+    "card": true
+  },
   "Hyderabad/Medak": {
     "src": "/images/places/medak-hyderabad-card-600.webp",
     "srcSet": "/images/places/medak-hyderabad-card-300.webp 300w, /images/places/medak-hyderabad-card-600.webp 600w",
@@ -171,6 +179,14 @@
     "width": 600,
     "height": 450,
     "locked": true
+  },
+  "Hyderabad/Sanghi Temple": {
+    "src": "/images/places/sanghi-temple-hyderabad-card-300.webp",
+    "srcSet": "/images/places/sanghi-temple-hyderabad-card-300.webp 300w",
+    "width": 300,
+    "height": 375,
+    "locked": true,
+    "card": true
   },
   "Hyderabad/Shilparamam": {
     "src": "/images/places/shilparamam-hyderabad-attraction-600.webp",
