@@ -11,24 +11,28 @@ const GOLD = "linear-gradient(180deg, #FFD54A 0%, #FFD54F 55%, #F0A500 100%)";
 const ITEMS = [
   {
     mode: "one-way",
+    href: "/one-way-cabs",
     label: "One Way",
     description: "Point-to-point trips",
     icon: <path d="M5 12h14M13 6l6 6-6 6" />,
   },
   {
     mode: "round-trip",
+    href: "/round-trip-cabs",
     label: "Round Trip",
     description: "Go and come back",
     icon: <path d="M17 4l3 3-3 3M20 7H8a4 4 0 00-4 4M7 20l-3-3 3-3M4 17h12a4 4 0 004-4" />,
   },
   {
     mode: "local",
+    href: "/local-car-rental",
     label: "Local Rental",
     description: "4, 8 or 12 hour packages",
     icon: <path d="M4 20V9l7-4 7 4v11M9 20v-5h4v5" />,
   },
   {
     mode: "airport",
+    href: "/airport-taxi",
     label: "Airport Transfer",
     description: "Drops and pickups",
     icon: (

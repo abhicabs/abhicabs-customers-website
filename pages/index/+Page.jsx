@@ -17,6 +17,7 @@ import FreeCancellationBannerSection from "../../src/components/FreeCancellation
 import GroupTransportBannerSection from "../../src/components/GroupTransportBannerSection";
 import ServiceStripSection from "../../src/components/ServiceStripSection";
 import { scrollToBooking } from "../../src/components/ServiceBooking";
+import { navigate } from "vike/client/router";
 import FleetCarouselSection from "../../src/components/FleetCarouselSection";
 import HeroSection from "../../src/components/HeroSection";
 import { ROUTES, POPULAR_ROUTES } from "../../src/data/mockData";
@@ -71,12 +72,13 @@ const COVERAGE = {
 // design's own "or browse files" markers; no real photos assigned to these
 // specific use-cases anywhere in this project yet.
 const JOURNEY_CATEGORIES = [
-  { label: "Weekend Escapes",   img: "/images/weekend.webp" },
-  { label: "Business Travel",   img: "/images/bussiness.webp" },
-  { label: "Airport Transfers",  img: "/images/airport.webp" },
-  { label: "Family Trips",      img: "/images/family.webp" },
-  { label: "Corporate Travel",  img: "/images/corporate.webp" },
-  { label: "Group Tours",       img: "/images/group.webp" },
+  // href: the page each tile opens
+  { label: "Weekend Escapes",   img: "/images/weekend.webp",   href: "/round-trip-cabs" },
+  { label: "Business Travel",   img: "/images/bussiness.webp", href: "/services/corporate-car-rental" },
+  { label: "Airport Transfers",  img: "/images/airport.webp",  href: "/airport-taxi" },
+  { label: "Family Trips",      img: "/images/family.webp",    href: "/one-way-cabs" },
+  { label: "Corporate Travel",  img: "/images/corporate.webp", href: "/services/corporate-car-rental" },
+  { label: "Group Tours",       img: "/images/group.webp",     href: "/vehicles/tempo-traveller" },
 ];
 
 
@@ -201,11 +203,10 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // "Book Route" opens the One Way Cabs page with the route already filled into its booking form.
   function bookRoute(route) {
-    setActiveMode("one-way");
-    setWidgetProps({ initialMode: "one-way", presetPickup: route.from, presetDrop: route.to });
-    setWidgetKey("route-" + Date.now());
-    scrollToBooking(); // retries if the widget's opening animation interrupts the scroll
+    const q = new URLSearchParams({ from: route.from || "", to: route.to || "" });
+    navigate(`/one-way-cabs?${q}`);
   }
 
   // ── CMS-driven homepage layout ──────────────────────────────────────────

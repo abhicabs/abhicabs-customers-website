@@ -59,13 +59,17 @@ export default function JourneyCategoriesSection({ categories }) {
             {categories.map((c) => {
               const catLabel = typeof c === "string" ? c : c.label;
               const catImg = typeof c === "string" ? null : c.img;
+              const href = typeof c === "string" ? null : c.href;
+              const Card = href ? m.a : m.div; // a tile with a page is a real link
               return (
-                <m.div
+                <Card
                   key={catLabel}
+                  {...(href ? { href, "aria-label": catLabel } : {})}
                   variants={card}
                   whileHover="hover"
                   whileTap={{ scale: 0.98 }}
-                  style={{ position: "relative", borderRadius: 18, overflow: "hidden", height: 240, cursor: "pointer", background: "#1a1a1a" }}
+                  style={{ position: "relative", display: "block", borderRadius: 18, overflow: "hidden", height: 240, cursor: "pointer", background: "#1a1a1a", textDecoration: "none" }}
+                  className={href ? "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFD54F]" : undefined}
                 >
                   {catImg && (
                     <img
@@ -79,7 +83,7 @@ export default function JourneyCategoriesSection({ categories }) {
                   <m.div variants={label} style={{ position: "absolute", left: 18, bottom: 16, pointerEvents: "none" }}>
                     <div style={{ fontWeight: 700, fontSize: 18, color: "#fff" }}>{catLabel}</div>
                   </m.div>
-                </m.div>
+                </Card>
               );
             })}
           </m.div>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Briefcase, Building2, Navigation, Route, Users } from "lucide-react";
 import Button from "../../ui/Button";
 import CtaBand from "../../CtaBand";
@@ -29,6 +29,13 @@ const routeExtras = (to) => {
 export default function OneWayOutstation({ cfg }) {
   const [booking, setBooking] = useState({ key: "one-way", journey: null });
   const book = (journey) => { setBooking({ key: `b-${Date.now()}`, journey }); scrollToBooking(); };
+  // Arriving with ?from=…&to=… (e.g. "Book Route" on the home page): open the form with that route filled in.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const pickup = q.get("from"), drop = q.get("to");
+    if (pickup || drop) book({ tripType: "one-way", pickup: pickup || "", drop: drop || "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [h1Main, h1Accent] = String(cfg.hero?.heading || "").split(/\s+–\s+/);
   const types = (cfg.intro?.items || []).map((it, i) => ({
