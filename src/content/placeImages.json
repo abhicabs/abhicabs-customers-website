@@ -83,6 +83,22 @@
     "height": 750,
     "locked": true
   },
+  "Hyderabad/Ananthagiri Hills": {
+    "src": "/images/places/ananthagiri-hills-hyderabad-card-600.webp",
+    "srcSet": "/images/places/ananthagiri-hills-hyderabad-card-300.webp 300w, /images/places/ananthagiri-hills-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
+  },
+  "Hyderabad/Bhongir Fort": {
+    "src": "/images/places/bhongir-fort-hyderabad-card-600.webp",
+    "srcSet": "/images/places/bhongir-fort-hyderabad-card-300.webp 300w, /images/places/bhongir-fort-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
+  },
   "Hyderabad/Birla Mandir": {
     "src": "/images/places/birla-mandir-hyderabad-attraction-600.webp",
     "srcSet": "/images/places/birla-mandir-hyderabad-attraction-300.webp 300w, /images/places/birla-mandir-hyderabad-attraction-600.webp 600w",
@@ -118,12 +134,36 @@
     "height": 450,
     "locked": true
   },
+  "Hyderabad/Medak": {
+    "src": "/images/places/medak-hyderabad-card-600.webp",
+    "srcSet": "/images/places/medak-hyderabad-card-300.webp 300w, /images/places/medak-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
+  },
+  "Hyderabad/Nagarjuna Sagar": {
+    "src": "/images/places/nagarjuna-sagar-hyderabad-card-600.webp",
+    "srcSet": "/images/places/nagarjuna-sagar-hyderabad-card-300.webp 300w, /images/places/nagarjuna-sagar-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
+  },
   "Hyderabad/Qutb Shahi Tombs": {
     "src": "/images/places/qutb-shahi-tombs-hyderabad-attraction-600.webp",
     "srcSet": "/images/places/qutb-shahi-tombs-hyderabad-attraction-300.webp 300w, /images/places/qutb-shahi-tombs-hyderabad-attraction-600.webp 600w",
     "width": 600,
     "height": 450,
     "locked": true
+  },
+  "Hyderabad/Ramoji Film City": {
+    "src": "/images/places/ramoji-film-city-hyderabad-card-600.webp",
+    "srcSet": "/images/places/ramoji-film-city-hyderabad-card-300.webp 300w, /images/places/ramoji-film-city-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
   },
   "Hyderabad/Salar Jung Museum": {
     "src": "/images/places/salar-jung-museum-hyderabad-attraction-600.webp",
@@ -138,6 +178,14 @@
     "width": 600,
     "height": 450,
     "locked": true
+  },
+  "Hyderabad/Yadadri Temple": {
+    "src": "/images/places/yadadri-temple-hyderabad-card-600.webp",
+    "srcSet": "/images/places/yadadri-temple-hyderabad-card-300.webp 300w, /images/places/yadadri-temple-hyderabad-card-600.webp 600w",
+    "width": 600,
+    "height": 750,
+    "locked": true,
+    "card": true
   },
   "INS Kurusura Submarine Museum": {
     "src": "/images/places/ins-kursura-submarine-museum-visakhapatnam-5f02ba6f-1200.webp",
@@ -486,40 +534,40 @@
     "locked": true
   },
   "Mumbai/Karjat": {
-    "src": "/images/places/karjat-mumbai-card-600.webp",
-    "srcSet": "/images/places/karjat-mumbai-card-300.webp 300w, /images/places/karjat-mumbai-card-600.webp 600w",
+    "src": "/images/places/karjat-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/karjat-mumbai-card-v2-300.webp 300w, /images/places/karjat-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
     "card": true
   },
   "Mumbai/Karnala Bird Sanctuary": {
-    "src": "/images/places/karnala-bird-sanctuary-mumbai-card-600.webp",
-    "srcSet": "/images/places/karnala-bird-sanctuary-mumbai-card-300.webp 300w, /images/places/karnala-bird-sanctuary-mumbai-card-600.webp 600w",
+    "src": "/images/places/karnala-bird-sanctuary-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/karnala-bird-sanctuary-mumbai-card-v2-300.webp 300w, /images/places/karnala-bird-sanctuary-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
     "card": true
   },
   "Mumbai/Khandala": {
-    "src": "/images/places/khandala-mumbai-card-600.webp",
-    "srcSet": "/images/places/khandala-mumbai-card-300.webp 300w, /images/places/khandala-mumbai-card-600.webp 600w",
+    "src": "/images/places/khandala-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/khandala-mumbai-card-v2-300.webp 300w, /images/places/khandala-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
     "card": true
   },
   "Mumbai/Lonavala": {
-    "src": "/images/places/lonavala-mumbai-card-600.webp",
-    "srcSet": "/images/places/lonavala-mumbai-card-300.webp 300w, /images/places/lonavala-mumbai-card-600.webp 600w",
+    "src": "/images/places/lonavala-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/lonavala-mumbai-card-v2-300.webp 300w, /images/places/lonavala-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
     "card": true
   },
   "Mumbai/Malshej Ghat": {
-    "src": "/images/places/malshej-ghat-mumbai-card-600.webp",
-    "srcSet": "/images/places/malshej-ghat-mumbai-card-300.webp 300w, /images/places/malshej-ghat-mumbai-card-600.webp 600w",
+    "src": "/images/places/malshej-ghat-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/malshej-ghat-mumbai-card-v2-300.webp 300w, /images/places/malshej-ghat-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
@@ -533,8 +581,8 @@
     "locked": true
   },
   "Mumbai/Matheran": {
-    "src": "/images/places/matheran-mumbai-card-600.webp",
-    "srcSet": "/images/places/matheran-mumbai-card-300.webp 300w, /images/places/matheran-mumbai-card-600.webp 600w",
+    "src": "/images/places/matheran-mumbai-card-v2-600.webp",
+    "srcSet": "/images/places/matheran-mumbai-card-v2-300.webp 300w, /images/places/matheran-mumbai-card-v2-600.webp 600w",
     "width": 600,
     "height": 750,
     "locked": true,
