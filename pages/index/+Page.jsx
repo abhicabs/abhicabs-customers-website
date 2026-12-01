@@ -241,8 +241,9 @@ export default function Page() {
     reviews: <ReviewsSection reviews={REVIEWS} />,
     journey: <JourneyCategoriesSection categories={JOURNEY_CATEGORIES} />,
     seocontent: (
-      <section style={{ maxWidth: 1080, margin: "0 auto", padding: "60px 24px 0" }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 40 }}>
+      <section style={{ maxWidth: 1264, margin: "0 auto", padding: "60px clamp(20px,3.75vw,24px) 0" }}>
+        {/* standard content container (left edge lines up with the logo); text kept to a readable ~1030px measure */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 40, maxWidth: 1032 }}>
           <div>
             <h2 style={{ fontSize: "clamp(20px, 3vw, 26px)", fontWeight: 800, color: "#141414", marginBottom: 12, lineHeight: 1.3 }}>Book a Cab Online with AbhiCabs 24x7</h2>
             <p style={{ fontSize: 15, lineHeight: 1.75, color: "#555" }}>Looking for a reliable cab service? Book a cab online with AbhiCabs 24x7 for comfortable and convenient travel across India. We provide outstation cab services and airport transfers, with AC and non-AC vehicles to suit your comfort preferences and budget. Book your ride from Andhra Pradesh, Karnataka, Maharashtra, and Telangana to destinations across India. Whether travelling for business, family vacations, or trips with friends, enjoy convenient booking and a smooth travel experience.</p>

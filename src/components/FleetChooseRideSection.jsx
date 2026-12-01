@@ -42,7 +42,7 @@ export default function FleetChooseRideSection({
 
   return (
     <section id={id} className={`bg-white ${className}`}>
-      <div className="max-w-[1280px] mx-auto px-[22px] pt-20 pb-14 md:pb-22 flex flex-col gap-[6px]">
+      <div className="max-w-[1264px] mx-auto px-5 sm:px-6 pt-20 pb-14 md:pb-22 flex flex-col gap-[6px]">
         <SectionHead eyebrow={eyebrow} title={title} description={description} />
 
         <div>

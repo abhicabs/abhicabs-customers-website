@@ -170,14 +170,14 @@ button { cursor: pointer; }
    regardless of source order against the base rules. */
 .ac-util-bar {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 16px; max-width: 1280px; margin: 0 auto; padding: 0 16px; height: 38px;
+  gap: 16px; max-width: 1264px; margin: 0 auto; padding: 0 20px; height: 38px;
 }
 .ac-util-hide { display: flex; align-items: center; gap: 22px; }
 
 .ac-nav-row {
   display: flex; align-items: center; justify-content: space-between;
-  gap: 12px; position: relative; max-width: 1440px; margin: 0 auto;
-  padding: 0 16px; height: 72px;
+  gap: 12px; position: relative; max-width: 1264px; margin: 0 auto;
+  padding: 0 20px; height: 72px;
 }
 .ac-logo-link  { display: flex; align-items: center; gap: 10px; flex-shrink: 0; min-width: 0; }
 .ac-logo-img   { height: 44px; width: auto; max-width: 180px; object-fit: contain; flex: none; }
@@ -189,8 +189,10 @@ button { cursor: pointer; }
 .ac-download   { display: inline-flex; align-items: center; gap: 6px; }
 .ac-hamburger  { display: none; align-items: center; justify-content: center; flex: none; }
 
+/* Same container as the page content (max-w-[1264px] px-5 sm:px-6), so the logo lines up
+   with the content's left edge and Sign In with its right edge on every page. */
 @media (min-width: 640px) {
-  .ac-util-bar, .ac-nav-row { padding: 0 22px; }
+  .ac-util-bar, .ac-nav-row { padding: 0 24px; }
 }
 @media (max-width: 1023px) {
   .ac-header-h  { height: 60px !important; }
@@ -1158,3 +1160,9 @@ img.h-full { height: 100%; }
 @keyframes ldPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .ld-panel:not([hidden]) { animation: ldPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: reduce) { .ld-panel:not([hidden]) { animation: none; } }
+
+/* Standard service hero: the lone "Book …" button above the booking form only scrolls to the form.
+   On short desktop screens it gives way so the complete form fits in the first screen. */
+@media (min-width: 768px) and (max-height: 820px) {
+  .hero-cta-optional { display: none !important; }
+}

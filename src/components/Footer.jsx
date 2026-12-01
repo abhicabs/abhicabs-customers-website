@@ -124,7 +124,7 @@ export default function Footer() {
             style={{ background: "radial-gradient(circle, rgba(255,213,79,.12), transparent 68%)" }}
           />
 
-          <div className="mx-auto max-w-[1280px] px-[22px]">
+          <div className="mx-auto max-w-[1264px] px-5 sm:px-6">
             <m.div
               variants={grid}
               initial="hidden"

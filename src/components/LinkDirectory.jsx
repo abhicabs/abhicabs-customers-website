@@ -1,6 +1,7 @@
 import React, { useId, useMemo, useRef, useState } from "react";
 import { Search, X, Car, CarTaxiFront, Plane, Route, ChevronRight } from "lucide-react";
-import { LINK_GROUPS, linksOf } from "../data/linkDirectory";
+import { LINK_GROUPS, linksOf, withLiveRoutes } from "../data/linkDirectory";
+import { useAllPages } from "../hooks/usePageContent";
 
 /**
  * Site-wide link directory shown above the footer.
@@ -70,25 +71,29 @@ function GroupBody({ group }) {
 
 export default function LinkDirectory() {
   const uid = useId();
-  const [active, setActive] = useState(LINK_GROUPS[0].id);
+  const allPages = useAllPages();
+  // Route links only for routes that have their own page (created in the CMS).
+  const GROUPS = useMemo(() => withLiveRoutes(LINK_GROUPS, allPages), [allPages]);
+  const [activeId, setActive] = useState(LINK_GROUPS[0].id);
+  const active = GROUPS.some((g) => g.id === activeId) ? activeId : GROUPS[0]?.id;
   const [query, setQuery] = useState("");
   const tabRefs = useRef({});
 
   const q = query.trim().toLowerCase();
   const results = useMemo(() => {
     if (!q) return [];
-    return LINK_GROUPS.map((g) => ({ ...g, matches: linksOf(g).filter((l) => l.label.toLowerCase().includes(q)) }))
+    return GROUPS.map((g) => ({ ...g, matches: linksOf(g).filter((l) => l.label.toLowerCase().includes(q)) }))
       .filter((g) => g.matches.length);
-  }, [q]);
+  }, [q, GROUPS]);
   const total = results.reduce((n, g) => n + g.matches.length, 0);
 
   // Arrow keys / Home / End move between tabs (WAI-ARIA tabs pattern).
   const onTabKey = (e, i) => {
-    const last = LINK_GROUPS.length - 1;
+    const last = GROUPS.length - 1;
     const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
     if (next === undefined) return;
     e.preventDefault();
-    const id = LINK_GROUPS[next].id;
+    const id = GROUPS[next].id;
     setActive(id);
     tabRefs.current[id]?.focus();
   };
@@ -108,7 +113,7 @@ export default function LinkDirectory() {
         <div className="mt-8 flex flex-col-reverse gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div hidden={!!q} className="min-w-0 -mx-5 px-5 sm:mx-0 sm:px-0 overflow-x-auto snap-row">
           <div role="tablist" aria-label="Link groups" className="inline-flex gap-1 rounded-full bg-white p-1.5 shadow-[0_1px_0_rgba(17,17,17,0.06)]">
-            {LINK_GROUPS.map((g, i) => {
+            {GROUPS.map((g, i) => {
               const on = g.id === active;
               const Icon = ICONS[g.icon] || Car;
               return (
@@ -154,7 +159,7 @@ export default function LinkDirectory() {
           </label>
         </div>
 
-        {LINK_GROUPS.map((g) => (
+        {GROUPS.map((g) => (
           <div key={g.id} role="tabpanel" id={`${uid}-panel-${g.id}`} aria-labelledby={`${uid}-tab-${g.id}`}
             hidden={!!q || g.id !== active} className="mt-6 ld-panel rounded-[22px] border border-[#F1E3B0] border-t-[4px] border-t-primary bg-white px-5 py-5 md:px-8 md:py-7 shadow-[0_10px_30px_-18px_rgba(138,97,0,0.35)]">
             <GroupBody group={g} />

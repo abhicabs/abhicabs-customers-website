@@ -77,7 +77,7 @@ export default function ServiceStripSection({ onSelect, activeMode }) {
         <LayoutGroup id={scope}>
           <section
             aria-label="Choose a service"
-            style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(34px,4vw,52px) 22px 0" }}
+            style={{ maxWidth: 1264, margin: "0 auto", padding: "clamp(34px,4vw,52px) clamp(20px,3.75vw,24px) 0" }}
           >
             <m.div
               variants={grid}

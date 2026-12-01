@@ -189,7 +189,8 @@ export function FleetShowcase({ data }) {
       <Head id="fleet" center eyebrow={data.eyebrow} title={data.heading} sub={data.subheading} intro={data.intro ? [data.intro] : []} />
 
       <div className="mt-12">
-        <div className="relative aspect-[16/9] rounded-[28px] overflow-hidden bg-[#1a1a1a]">
+        {/* at most 500px tall: width capped at 500 × 16/9 ≈ 889px so the 16:9 stage (and the hotspot maths) is unchanged */}
+        <div className="relative aspect-[16/9] w-full max-w-[889px] mx-auto rounded-[28px] overflow-hidden bg-[#1a1a1a]">
           {/* the photo: cropped to the vehicles; zooms to the chosen one */}
           <div className="absolute inset-x-0 aspect-[3/2] origin-top-left transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
             style={{ top: `-${(CROP_TOP / VISIBLE_H) * 100}%`, transform: cur ? zoomTo(cur.x, cur.y) : "none" }}>

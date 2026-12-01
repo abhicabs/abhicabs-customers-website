@@ -49,7 +49,7 @@ export default function PageHero({ image: rawImage, imageAlt = "", imagePosition
       <div aria-hidden className="ac-hero-sweep absolute inset-0 pointer-events-none" />
       <div aria-hidden className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#FFD54F]/50 to-transparent" />
 
-      <div className={`relative max-w-[1264px] mx-auto px-5 sm:px-6 py-[clamp(36px,5vw,72px)] ${center ? "flex flex-col items-center text-center" : ""}`}>
+      <div className={`relative max-w-[1264px] mx-auto px-5 sm:px-6 py-[clamp(20px,min(5vw,4.5vh),72px)] ${center ? "flex flex-col items-center text-center" : ""}`}>
         {breadcrumb && (
           <motion.div {...rise(0)}>
             <Breadcrumb items={breadcrumb} light className={center ? "justify-center" : ""} />
@@ -59,7 +59,7 @@ export default function PageHero({ image: rawImage, imageAlt = "", imagePosition
         <motion.h1
           {...rise(0.08)}
           className="text-white font-extrabold tracking-tight leading-[1.1] [text-wrap:balance] max-w-[1200px]"
-          style={{ fontSize: "clamp(28px,4.2vw,50px)", letterSpacing: "-0.03em", textShadow: "0 4px 30px rgba(0,0,0,.45)" }}
+          style={{ fontSize: "clamp(28px,min(4.2vw,6.2vh),50px)", letterSpacing: "-0.03em", textShadow: "0 4px 30px rgba(0,0,0,.45)" }}
         >
           {title}
           {accent && <> <span className="ac-gold-shimmer sm:whitespace-nowrap">{accent}</span></>}
@@ -107,7 +107,7 @@ export default function PageHero({ image: rawImage, imageAlt = "", imagePosition
             initial={reduce ? false : { opacity: 0, y: 48, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
-            className="w-full mt-8 flex justify-center [&>*]:w-full [&>*]:min-w-0"
+            className="w-full mt-[clamp(16px,3vh,32px)] flex justify-center [&>*]:w-full [&>*]:min-w-0"
           >
             {children}
           </motion.div>

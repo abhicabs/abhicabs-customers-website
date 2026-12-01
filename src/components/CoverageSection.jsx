@@ -189,7 +189,7 @@ export default function CoverageSection({ id = "cities", coverage }) { // eslint
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <section id={id} style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(24px,4vw,48px) 22px" }}>
+        <section id={id} style={{ maxWidth: 1264, margin: "0 auto", padding: "clamp(24px,4vw,48px) clamp(20px,3.75vw,24px)" }}>
           <div style={{ background: "#0d0d0d", borderRadius: 28, position: "relative", overflow: "hidden" }}>
             {/* Dot grid */}
             <div style={{

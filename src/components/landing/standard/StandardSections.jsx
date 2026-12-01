@@ -51,13 +51,14 @@ export function Hero({ data: h, breadcrumb, quickPicks = [], booking, onBook }) 
     <section className="relative isolate overflow-hidden bg-[#111] text-white">
       <img src={h.image} alt={h.imageAlt || ""} fetchpriority="high" className="absolute inset-0 -z-20 w-full h-full object-cover object-[70%_center]" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/70 to-black/30" />
-      <div className="max-w-[1264px] mx-auto px-5 sm:px-6 pt-8 pb-10 md:pt-12 md:pb-14">
+      <div className="max-w-[1264px] mx-auto px-5 sm:px-6 pt-8 pb-10 md:pt-[clamp(18px,4vh,48px)] md:pb-14">
         <Breadcrumb items={breadcrumb} light />
         <div className="max-w-[900px]">
-          <h1 className="mt-3 text-[30px] sm:text-[40px] lg:text-[50px] font-black tracking-[-0.035em] leading-[1.08] [text-wrap:balance]">{h.h1}</h1>
+          <h1 className="mt-3 text-[30px] sm:text-[40px] lg:text-[clamp(34px,6.2vh,50px)] font-black tracking-[-0.035em] leading-[1.08] [text-wrap:balance]">{h.h1}</h1>
           {h.h2 && <h2 className="mt-3 text-[18px] md:text-[22px] font-extrabold text-primary">{h.h2}</h2>}
           {/* Hero description paragraphs (h.body) are kept in the content but not shown — same as every other page's hero. */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          {/* without quick picks this row is just a shortcut to the form right below — on short desktop screens it gives way so the whole form fits */}
+          <div className={`mt-[clamp(14px,2.5vh,24px)] flex flex-wrap items-center gap-3 ${quickPicks.length ? "" : "hero-cta-optional"}`}>
             <Button size="lg" className="max-w-full max-sm:whitespace-normal max-sm:h-auto max-sm:min-h-14 max-sm:py-3.5 max-sm:leading-snug max-sm:text-center" onClick={() => onBook(null)}>{h.cta} <ArrowRight size={17} aria-hidden /></Button>
             {quickPicks.length > 0 && <span className="text-[13px] font-bold text-white/55 ml-1">Quick pick:</span>}
             {quickPicks.map((p) => (
@@ -68,7 +69,7 @@ export function Hero({ data: h, breadcrumb, quickPicks = [], booking, onBook }) 
             ))}
           </div>
         </div>
-        <div className="mt-10">{booking}</div>
+        <div className="mt-[clamp(18px,3.2vh,40px)]">{booking}</div>
       </div>
     </section>
   );

@@ -12,7 +12,7 @@ export default function WhyAbhiCabsSection({ imageSrc, imageAlt = "Why Abhi Cabs
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <section id={id} style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(46px,6vw,80px) 22px 0" }}>
+        <section id={id} style={{ maxWidth: 1264, margin: "0 auto", padding: "clamp(46px,6vw,80px) clamp(20px,3.75vw,24px) 0" }}>
           <m.div
             variants={reveal}
             initial="hidden"

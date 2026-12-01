@@ -1,5 +1,6 @@
 import EmojiIcon from "./ui/EmojiIcon";
 import React, { useEffect, useRef, useState, useCallback } from "react";
+import { createPortal } from "react-dom";
 import { GOOGLE_MAPS_API_KEY } from "../api/config";
 import { loadGoogleMaps } from "../lib/googleMaps";
 
@@ -269,7 +270,9 @@ export default function LocationMapPicker({ open, title, initialAddress, onConfi
 
   const noKey = !GOOGLE_MAPS_API_KEY;
 
-  return (
+  // Rendered straight into <body>: the booking form sits inside animated heroes, and a CSS transform
+  // on any parent would otherwise trap this full-screen dialog inside the hero (cut off, misplaced).
+  const dialog = (
     <div
       className="lmp-dialog" style={{ position: "fixed", inset: 0, zIndex: 99999, background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}
       onClick={onClose}
@@ -422,4 +425,5 @@ export default function LocationMapPicker({ open, title, initialAddress, onConfi
       <style>{`@keyframes lmpSpin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
+  return typeof document === "undefined" ? dialog : createPortal(dialog, document.body);
 }

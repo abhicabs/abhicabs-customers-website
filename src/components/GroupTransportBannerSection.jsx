@@ -54,7 +54,7 @@ export default function GroupTransportBannerSection({ seaterOptions, onRequestQu
               initial="hidden"
               whileInView="show"
               viewport={{ once: true, amount: 0.35 }}
-              style={{ maxWidth: 1280, margin: "0 auto", padding: "clamp(48px,6vw,82px) 22px", position: "relative" }}
+              style={{ maxWidth: 1264, margin: "0 auto", padding: "clamp(48px,6vw,82px) clamp(20px,3.75vw,24px)", position: "relative" }}
             >
               <div style={{ maxWidth: 640 }}>
                 <m.span variants={fadeUp} style={{ display: "inline-block", fontWeight: 700, fontSize: 12, letterSpacing: ".14em", textTransform: "uppercase", color: "#FFD54F" }}>
