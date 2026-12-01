@@ -73,10 +73,10 @@ const COVERAGE = {
 // specific use-cases anywhere in this project yet.
 const JOURNEY_CATEGORIES = [
   // href: the page each tile opens
-  { label: "Weekend Escapes",   img: "/images/weekend.webp",   href: "/round-trip-cabs" },
-  { label: "Business Travel",   img: "/images/plan-journey-one-way-trip.webp", href: "/services/corporate-car-rental" },
+  { label: "Weekend Escapes",   img: "/images/weekend.webp",   href: "/local-car-rental" },
+  { label: "One Way Trips",     img: "/images/plan-journey-one-way-trip.webp", href: "/one-way-cabs" },
   { label: "Airport Transfers",  img: "/images/airport.webp",  href: "/airport-taxi" },
-  { label: "Family Trips",      img: "/images/family.webp",    href: "/one-way-cabs" },
+  { label: "Family Trips",      img: "/images/family.webp",    href: "/round-trip-cabs" },
   { label: "Corporate Travel",  img: "/images/corporate.webp", href: "/services/corporate-car-rental" },
   { label: "Group Tours",       img: "/images/group.webp",     href: "/vehicles/tempo-traveller" },
 ];
