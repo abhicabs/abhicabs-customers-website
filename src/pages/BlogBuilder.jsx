@@ -50,8 +50,26 @@ const escapeHtml = (s = "") =>
 const CL_CLOUD  = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const CL_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
+// Media library: every image uploaded from this browser (blog editor AND Pages editor).
+// Kept in this browser's storage — Cloudinary holds the files themselves.
+const MEDIA_KEY = "abhicabs_media_library";
+const readMediaLib = () => {
+  try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; }
+};
+const writeMediaLib = (list) => { try { localStorage.setItem(MEDIA_KEY, JSON.stringify(list)); } catch (_) {} };
+const recordMedia = (entry) => {
+  const prev = readMediaLib();
+  if (prev.find((m) => m.url === entry.url)) return prev;
+  const next = [entry, ...prev].slice(0, 500);
+  writeMediaLib(next);
+  return next;
+};
+
 const compressAndUpload = (file, { maxW = 1400, quality = 0.82 } = {}) =>
   new Promise((resolve, reject) => {
+    if (!CL_CLOUD || !CL_PRESET) {
+      return reject(new Error("Image uploads are not set up: VITE_CLOUDINARY_CLOUD_NAME and VITE_CLOUDINARY_UPLOAD_PRESET must be set in Cloudflare, then the site redeployed."));
+    }
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
     img.onload = async () => {
@@ -504,9 +522,9 @@ function BlogPicker({ onSelect, onPages, onDeleteBlog }) {
   const pickerNavItems = [
     { id: "pages", label: "Pages", Icon: Globe,     active: false, onClick: () => onPages?.() },
     { id: "blog",  label: "Blogs", Icon: FileText,  active: true,  onClick: () => {} },
-    { id: "media", label: "Media", Icon: MediaIcon, active: false, onClick: () => onSelect(null) },
-    ...(canManageRedirects ? [{ id: "redirects", label: "Redirects", Icon: ArrowRight, active: false, onClick: () => onSelect(null) }] : []),
-    ...(isAdmin ? [{ id: "users", label: "Users", Icon: UsersIcon, active: false, onClick: () => onSelect(null) }] : []),
+    { id: "media", label: "Media", Icon: MediaIcon, active: false, onClick: () => onSelect(null, "media") },
+    ...(canManageRedirects ? [{ id: "redirects", label: "Redirects", Icon: ArrowRight, active: false, onClick: () => onSelect(null, "redirects") }] : []),
+    ...(isAdmin ? [{ id: "users", label: "Users", Icon: UsersIcon, active: false, onClick: () => onSelect(null, "users") }] : []),
   ];
 
   return (
@@ -816,7 +834,7 @@ function BlockAdder({ onAdd }) {
   );
 }
 
-function BlogEditor({ editingBlog, onBack }) {
+function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
   const { blogs: cmsBlogs } = useCmsBlogs();
   const { user, logout, canEdit, canPublish, isAdmin, canManageUsers, canManageRedirects } = useAuth();
   const isEditMode = !!editingBlog;
@@ -838,7 +856,7 @@ function BlogEditor({ editingBlog, onBack }) {
   const [videoPopover, setVideoPopover] = useState({ open: false, url: "" });
   const [wordCount, setWordCount] = useState(0);
   const linkInputRef = useRef(null);
-  const [activeNav, setActiveNav] = useState("blog");
+  const [activeNav, setActiveNav] = useState(initialNav); // "media" / "redirects" / "users" when opened from the blog list
   const [showSettings, setShowSettings] = useState(true);
   const [showDrafts, setShowDrafts] = useState(false);
   const [editingDate, setEditingDate] = useState(false);
@@ -853,19 +871,9 @@ function BlogEditor({ editingBlog, onBack }) {
   const [tableCols, setTableCols] = useState(3);
 
   // ── Media library (persisted in localStorage) ─────────────────────────────
-  const MEDIA_KEY = "abhicabs_media_library";
-  const loadMediaLib = () => {
-    try { return JSON.parse(localStorage.getItem(MEDIA_KEY) || "[]"); } catch { return []; }
-  };
-  const [mediaLibrary, setMediaLibrary] = useState(loadMediaLib);
-  const addToMediaLib = (entry) => {
-    setMediaLibrary((prev) => {
-      if (prev.find((m) => m.url === entry.url)) return prev; // no duplicates
-      const next = [entry, ...prev];
-      try { localStorage.setItem(MEDIA_KEY, JSON.stringify(next)); } catch (_) {}
-      return next;
-    });
-  };
+  const [mediaLibrary, setMediaLibrary] = useState(readMediaLib);
+  const addToMediaLib = (entry) => setMediaLibrary(recordMedia(entry));
+  const removeFromMediaLib = (url) => setMediaLibrary(() => { const next = readMediaLib().filter((m) => m.url !== url); writeMediaLib(next); return next; });
   const [pendingImageUrl, setPendingImageUrl] = useState(null); // url of just-uploaded content image awaiting meta
   const [contentImageMeta, setContentImageMeta] = useState({ alt: "", title: "", caption: "", description: "", videoUrl: "" });
   const [bodySnapshot, setBodySnapshot] = useState(""); // snapshot of editor HTML for preview
@@ -2262,7 +2270,7 @@ function BlogEditor({ editingBlog, onBack }) {
               <div className="flex-1 min-w-0 overflow-y-auto h-full" />
             ) : activeNav === "media" ? (
               <div className="flex-1 min-w-0 overflow-y-auto h-full">
-                <MediaLibraryPage meta={meta} bodyRef={bodyRef} />
+                <MediaLibraryPage meta={meta} bodyRef={bodyRef} library={mediaLibrary} onRemove={removeFromMediaLib} />
               </div>
             ) : activeNav === "users" ? (
               <div className="flex-1 min-w-0 overflow-y-auto h-full">
@@ -2974,7 +2982,7 @@ function BlogEditor({ editingBlog, onBack }) {
 }
 
 // ─── Media Library Page ────────────────────────────────────────────────────────
-function MediaLibraryPage({ meta, bodyRef }) {
+function MediaLibraryPage({ meta, bodyRef, library = [], onRemove }) {
   const [query, setQuery]             = useState("");
   const [copied, setCopied]           = useState(null);
   const [viewingItem, setViewingItem] = useState(null);
@@ -3009,8 +3017,15 @@ function MediaLibraryPage({ meta, bodyRef }) {
         });
       });
     }
+    // …then every image uploaded earlier (blog posts and Pages), newest first
+    library.forEach((m) => {
+      if (!m?.url || imgs.find((x) => x.url === m.url)) return;
+      const raw = (m.url.split("/").pop() || "").split("?")[0];
+      imgs.push({ url: m.url, type: m.type || "content", name: m.name || raw, fileFormat: (raw.split(".").pop() || "").toUpperCase(),
+        fileSize: "", size: m.size, addedAt: m.addedAt, naturalW: "", naturalH: "", saved: true });
+    });
     return imgs;
-  }, [meta?.heroImage, bodyRef?.current?.innerHTML]);
+  }, [meta?.heroImage, bodyRef?.current?.innerHTML, library]);
 
   // Auto-detect naturalW/H for images that don't have them yet
   const [dims, setDims] = useState({});
@@ -3060,7 +3075,7 @@ function MediaLibraryPage({ meta, bodyRef }) {
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full" style={{ background: "#ECFDF5", color: "#059669" }}>{enriched.length} files</span>
         </div>
       </div>
-      <p className="text-[13px] text-[#646970] -mt-3">Images in the currently open blog — featured image and content images from the editor.</p>
+      <p className="text-[13px] text-[#646970] -mt-3">Images in the open post, plus every image uploaded from this browser (blog posts and Pages). Click one to copy its URL or see its details.</p>
 
       {/* Search */}
       <div className="relative">
@@ -3076,7 +3091,7 @@ function MediaLibraryPage({ meta, bodyRef }) {
             <MediaIcon size={28} className="text-[#C9C9C9]" />
           </div>
           <p className="text-[15px] font-bold text-[#6B7280]">No media yet</p>
-          <p className="text-[13px] text-[#9CA3AF] mt-1">Add a featured image or insert images into the editor — they will appear here.</p>
+          <p className="text-[13px] text-[#9CA3AF] mt-1">Upload a featured image, an image in a post, or an image on a page — it will appear here.</p>
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-10 text-[13px] text-[#646970]">No media matches your search.</div>
@@ -3084,7 +3099,7 @@ function MediaLibraryPage({ meta, bodyRef }) {
         <div className="grid grid-cols-3 gap-4">
           {filtered.map((item) => (
             <div key={item.url} className="rounded-xl overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB]">
-              <div className="aspect-video overflow-hidden relative group cursor-pointer" onClick={()=>setPreview(item)}>
+              <div className="aspect-video overflow-hidden relative group cursor-pointer" onClick={()=>setViewingItem(item)}>
                 <img src={item.url} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"/>
                 <div className="absolute top-2 left-2"><span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-full" style={{background:item.type==="featured"?"#FEF3C7":"#ECFDF5",color:item.type==="featured"?"#9a6b00":"#059669"}}>{item.type==="featured"?"Featured":"Content"}</span></div>
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -3111,22 +3126,6 @@ function MediaLibraryPage({ meta, bodyRef }) {
         </div>
       )}
 
-      {/* Preview lightbox */}
-      {viewingItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70" onClick={() => setViewingItem(null)}>
-          <div className="bg-white rounded-2xl overflow-hidden shadow-2xl max-w-2xl w-full mx-4" onClick={(e) => e.stopPropagation()}>
-            <img src={viewingItem.url} alt={viewingItem.name} className="w-full max-h-[60vh] object-contain bg-[#F9FAFB]" />
-            <div className="p-4 flex gap-2">
-              <button onClick={() => copyUrl(viewingItem.url)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12px] font-semibold border border-[#1B1B1B] text-[#1B1B1B] hover:bg-[#F3F4F6]">
-                {copied === viewingItem.url ? <><CheckCircle size={13}/> Copied!</> : <><LinkIcon size={13}/> Copy URL</>}
-              </button>
-
-              <button onClick={() => setViewingItem(null)} className="ml-auto px-3 py-1.5 rounded-lg text-[12px] font-semibold bg-[#F9FAFB] text-[#6B7280]">Close</button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* View detail modal */}
       {viewingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setViewingItem(null)}>
@@ -3143,7 +3142,7 @@ function MediaLibraryPage({ meta, bodyRef }) {
                   ["Format",     viewingItem.fileFormat || "—"],
                   ["File size",  viewingItem.fileSize || (viewingItem.size ? formatSize(viewingItem.size) : "—")],
                   ["Dimensions", (viewingItem.naturalW && viewingItem.naturalH) ? `${viewingItem.naturalW} × ${viewingItem.naturalH} px` : "—"],
-                  ["Type",       viewingItem.type === "featured" ? "Featured image" : "Content image"],
+                  ["Type",       viewingItem.type === "featured" ? "Featured image" : viewingItem.type === "page" ? "Page image" : "Content image"],
                   ["Added",      viewingItem.addedAt ? formatDate(viewingItem.addedAt) : "—"],
                 ].map(([label, value]) => (
                   <div key={label} className="bg-[#F9FAFB] rounded-xl px-3 py-2.5">
@@ -3160,6 +3159,10 @@ function MediaLibraryPage({ meta, bodyRef }) {
                 <button onClick={() => copyUrl(viewingItem.url)} className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-[13px] font-bold border border-[#1B1B1B] text-[#1B1B1B] hover:bg-[#F3F4F6] transition-colors">
                   {copied === viewingItem.url ? <><CheckCircle size={14}/> Copied!</> : <><LinkIcon size={14}/> Copy URL</>}
                 </button>
+                {viewingItem.saved && onRemove && (
+                  <button onClick={() => { onRemove(viewingItem.url); setViewingItem(null); }} title="Removes it from this list only — pages and posts using it are not affected"
+                    className="px-4 py-2.5 rounded-xl text-[13px] font-bold border border-[#FCA5A5] text-[#DC2626] hover:bg-[#FEF2F2]">Remove from list</button>
+                )}
 
               </div>
             </div>
@@ -4988,7 +4991,7 @@ function PageEditor({ onBack }) {
                   canEdit={canEdit}
                   liveUrl={livePageUrl}
                   groups={[...new Set(Object.values(pages).map((p) => p?._content?.group).filter(Boolean))]}
-                  onUpload={(file) => compressAndUpload(file, { maxW: 1600, quality: 0.82 })}
+                  onUpload={async (file) => { const url = await compressAndUpload(file, { maxW: 1600, quality: 0.82 }); recordMedia({ url, type: "page", name: file.name, addedAt: Date.now(), size: file.size }); return url; }}
                   onChange={(next) => setPages((prev) => ({ ...prev, [activePage]: { ...prev[activePage], _content: next } }))}
                 />
               ) : (
@@ -5154,6 +5157,7 @@ export default function AbhiCabsCMS() {
   const { isAuthenticated, loading } = useAuth();
   const [screen, setScreen] = useState("hub");
   const [editingBlog, setEditingBlog] = useState(null);
+  const [startNav, setStartNav] = useState("blog");
 
   if (loading)
     return (
@@ -5200,9 +5204,9 @@ export default function AbhiCabsCMS() {
       localStorage.setItem("cms_activity_log", JSON.stringify(logs));
     };
 
-    return <BlogPicker onSelect={(blog) => { setEditingBlog(blog); setScreen("editor"); }} onPages={() => setScreen("pages")} onHub={() => setScreen("hub")} onDeleteBlog={deleteBlog} />;
+    return <BlogPicker onSelect={(blog, nav) => { setEditingBlog(blog); setStartNav(nav || "blog"); setScreen("editor"); }} onPages={() => setScreen("pages")} onHub={() => setScreen("hub")} onDeleteBlog={deleteBlog} />;
   }
-  return <BlogEditor editingBlog={editingBlog} onBack={() => { setScreen("picker"); setEditingBlog(null); }} />;
+  return <BlogEditor editingBlog={editingBlog} initialNav={startNav} onBack={() => { setScreen("picker"); setEditingBlog(null); setStartNav("blog"); }} />;
 }
 
 // ── CMS Hub — landing screen with two sections ──────────────────────────────
