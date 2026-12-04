@@ -110,35 +110,37 @@ function BlogArticle({ blog, blogs, isSample }) {
 
       {isSample && <SampleBanner />}
 
-      <header className="bg-[#FFFBEA] border-b border-[#F2E6C9]">
-        <div className="max-w-[860px] mx-auto px-5 sm:px-6 pt-8 pb-10 md:pt-12 md:pb-14">
-          <Breadcrumb items={[["Home", "/"], ["Blog", ROUTES.blogs], ...(blog.category ? [[blog.category, `/blogs?category=${categorySlug(blog.category)}`]] : []), [titleOf(blog), null]]} />
-          <CategoryTag blog={blog} href={`/blogs?category=${categorySlug(blog.category)}`} />
-          <h1 className="mt-4 text-[30px] md:text-[46px] font-black tracking-tight leading-[1.1]">{titleOf(blog)}</h1>
-          {/* The meta description is for Google and share previews only; it isn't repeated under the title. */}
-          <ArticleMeta blog={blog} className="mt-5" />
+      {/* One grid for header + article: share bar | title, banner and text | table of contents.
+          The table of contents starts at the top, beside the title, not below the banner. */}
+      <div className="max-w-[1180px] mx-auto px-5 sm:px-6 pt-6 pb-10 md:pt-10 md:pb-14 grid lg:grid-cols-[64px_minmax(0,720px)_280px] gap-x-10 justify-center">
+        <div className="lg:col-start-2 lg:row-start-1 min-w-0">
+          <header>
+            <Breadcrumb items={[["Home", "/"], ["Blog", ROUTES.blogs], ...(blog.category ? [[blog.category, `/blogs?category=${categorySlug(blog.category)}`]] : []), [titleOf(blog), null]]} />
+            <CategoryTag blog={blog} href={`/blogs?category=${categorySlug(blog.category)}`} />
+            <h1 className="mt-3 text-[24px] sm:text-[28px] md:text-[34px] font-black tracking-[-0.02em] leading-[1.18] [text-wrap:balance]">{titleOf(blog)}</h1>
+            {/* The meta description is for Google and share previews only; it isn't repeated under the title. */}
+            <ArticleMeta blog={blog} className="mt-3" />
+          </header>
+
+          {leadSrc && (
+            <figure className="mt-6">
+              <div className="relative overflow-hidden rounded-[8px] bg-[#111]">
+                {/* whole image, never cropped — banners often have text right up to the edges */}
+                <img src={cldOptimize(leadSrc, { width: 1400 })} alt={leadAlt} width={1400} loading="eager" fetchPriority="high" decoding="async" className="block w-full h-auto" />
+                {video && (
+                  <button type="button" onClick={() => setLightbox(blog.videoUrl)} aria-label="Play video" className="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/35 transition-colors">
+                    <span className="w-16 h-16 rounded-full bg-primary flex items-center justify-center"><Play size={26} fill="#111" aria-hidden /></span>
+                  </button>
+                )}
+              </div>
+              {leadCaption && <figcaption className="mt-2 text-[13px] text-text-secondary">{leadCaption}</figcaption>}
+            </figure>
+          )}
         </div>
-      </header>
 
-      {leadSrc && (
-        <figure className="max-w-[860px] mx-auto px-5 sm:px-6 -mt-6 md:-mt-8 relative">
-          <div className="relative overflow-hidden rounded-[8px] bg-[#111] shadow-[0_20px_50px_rgba(0,0,0,.15)]">
-            {/* whole image, never cropped — banners often have text right up to the edges */}
-            <img src={cldOptimize(leadSrc, { width: 1400 })} alt={leadAlt} width={1400} loading="eager" fetchPriority="high" decoding="async" className="block w-full h-auto" />
-            {video && (
-              <button type="button" onClick={() => setLightbox(blog.videoUrl)} aria-label="Play video" className="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/35 transition-colors">
-                <span className="w-16 h-16 rounded-full bg-primary flex items-center justify-center"><Play size={26} fill="#111" aria-hidden /></span>
-              </button>
-            )}
-          </div>
-          {leadCaption && <figcaption className="mt-2 text-[13px] text-text-secondary text-center">{leadCaption}</figcaption>}
-        </figure>
-      )}
+        <aside className="hidden lg:block lg:col-start-1 lg:row-start-2 pt-7"><div className="sticky top-32"><ShareBar url={url} title={titleOf(blog)} vertical /></div></aside>
 
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-6 py-10 md:py-14 grid lg:grid-cols-[64px_minmax(0,720px)_280px] gap-x-10 justify-center">
-        <aside className="hidden lg:block"><div className="sticky top-32"><ShareBar url={url} title={titleOf(blog)} vertical /></div></aside>
-
-        <div>
+        <div className="lg:col-start-2 lg:row-start-2 min-w-0 pt-6 md:pt-7">
           {/* Mobile / tablet table of contents */}
           {toc.length > 0 && (
             <details data-no-hover className="lg:hidden mb-8 border border-border rounded-[8px] p-4 bg-[#FAFAFA]">
@@ -172,9 +174,9 @@ function BlogArticle({ blog, blogs, isSample }) {
         </div>
 
         {/* Desktop sidebar: TOC */}
-        <aside className="hidden lg:block">
+        <aside className="hidden lg:block lg:col-start-3 lg:row-start-1 lg:row-span-2">
           {toc.length > 0 && (
-            <nav aria-label="Table of contents" className="sticky top-32">
+            <nav aria-label="Table of contents" className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
               <p className="text-[12px] font-black uppercase tracking-[0.14em] text-text-secondary mb-3">In this article</p>
               <ul className="border-l-2 border-border space-y-0.5">
                 {toc.map((t) => (
