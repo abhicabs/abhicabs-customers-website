@@ -1,4 +1,6 @@
 import { SITE_ORIGIN } from "../lib/seo/constants";
+
+const firstImage = (b) => ((Array.isArray(b?.sections) ? b.sections : []).find((s) => s && s.type === "image" && s.src) || {}).src || "";
 // src/utils/schema.js
 // Schema.org templates for the Blog Builder.
 // Each schema can be edited two ways:
@@ -282,7 +284,7 @@ export function buildBlogSchema(blog = {}) {
     "@type": "BlogPosting",
     headline: blog.headline || blog.title || "",
     description: blog.description || "",
-    ...((blog.heroImage || blog.image) ? { image: fixSchemaUrl(blog.heroImage || blog.image) } : {}),
+    ...((blog.heroImage || blog.image || firstImage(blog)) ? { image: fixSchemaUrl(blog.heroImage || blog.image || firstImage(blog)) } : {}),
     ...(date ? { datePublished: date, dateModified: date } : {}),
     author: { "@type": "Organization", name: blog.author || "Abhi Cabs", url: `${SITE}/` },
     publisher: {

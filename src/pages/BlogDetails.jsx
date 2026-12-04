@@ -4,7 +4,7 @@ import { useConfig } from "vike-react/useConfig";
 import { Head } from "vike-react/Head";
 import { ArrowLeft, ArrowRight, Play } from "lucide-react";
 import useBlogs from "../hooks/useBlogs";
-import { blogUrl, titleOf, imageOf, relatedBlogs, neighbours, routeEndpoints, hasTag, categorySlug } from "../lib/blog";
+import { blogUrl, titleOf, imageOf, cardImageOf, relatedBlogs, neighbours, routeEndpoints, hasTag, categorySlug } from "../lib/blog";
 import { cldOptimize } from "../utils/cloudinaryUrl";
 import { getEmbedSrc } from "../utils/videoEmbed";
 import { buildSchemaGraph } from "../utils/blogSchema";
@@ -13,7 +13,6 @@ import { bookRouteHref } from "../components/blog/routeLinks";
 import ArticleBody from "../components/blog/ArticleBody";
 import { READING_CSS } from "../components/blog/readingCss";
 import ArticleMeta, { CategoryTag } from "../components/blog/ArticleMeta";
-import BlogImage from "../components/blog/BlogImage";
 import ShareBar from "../components/blog/ShareBar";
 import RelatedArticles from "../components/blog/RelatedArticles";
 import SampleBanner from "../components/blog/SampleBanner";
@@ -48,11 +47,21 @@ function BlogArticle({ blog, blogs, isSample }) {
   const config = useConfig();
   const url = `${SITE}${blogUrl(blog)}`;
   const img = imageOf(blog);
-  const ogImage = img ? (img.startsWith("http") ? img : `${SITE}${img}`) : `${SITE}/images/Herosection.jpg`;
-  const imageUrl = (() => { const i = imageOf(blog); return i ? (i.startsWith("http") ? i : `${SITE}${i}`) : `${SITE}/images/Herosection.jpg`; })();
+  const shareImg = cardImageOf(blog); // the header image stays featured-only, so the first article image isn't shown twice
+  const ogImage = shareImg ? (shareImg.startsWith("http") ? shareImg : `${SITE}${shareImg}`) : `${SITE}/images/Herosection.jpg`;
+  const imageUrl = (() => { const i = cardImageOf(blog); return i ? (i.startsWith("http") ? i : `${SITE}${i}`) : `${SITE}/images/Herosection.jpg`; })();
   config({ title: `${blog.title || titleOf(blog)}`, description: blog.description || undefined, image: imageUrl }); // vike-react emits og:title/description/image + twitter card
 
-  const sections = blog.sections?.length ? blog.sections : [];
+  // Lead image under the title: the featured image, or — when the article itself starts with an image
+  // (a banner) — that image. Either way the same picture is never shown twice on the page.
+  const allSections = blog.sections?.length ? blog.sections : [];
+  const first = allSections[0];
+  const startsWithImage = first && first.type === "image" && first.src;
+  const leadSrc = img || (startsWithImage ? first.src : "");
+  const leadFromBody = startsWithImage && first.src === leadSrc ? first : null;
+  const sections = leadFromBody ? allSections.slice(1) : allSections;
+  const leadAlt = blog.imageAlt || leadFromBody?.alt || titleOf(blog);
+  const leadCaption = blog.imageCaption || (!img && leadFromBody?.caption) || "";
   const related = relatedBlogs(blog, blogs, 3);
   const { newer, older } = neighbours(blog, blogs);
   const cta = serviceCta(blog);
@@ -106,22 +115,23 @@ function BlogArticle({ blog, blogs, isSample }) {
           <Breadcrumb items={[["Home", "/"], ["Blog", ROUTES.blogs], ...(blog.category ? [[blog.category, `/blogs?category=${categorySlug(blog.category)}`]] : []), [titleOf(blog), null]]} />
           <CategoryTag blog={blog} href={`/blogs?category=${categorySlug(blog.category)}`} />
           <h1 className="mt-4 text-[30px] md:text-[46px] font-black tracking-tight leading-[1.1]">{titleOf(blog)}</h1>
-          {blog.description && <p className="mt-4 text-[18px] md:text-[20px] text-text-secondary leading-relaxed">{blog.description}</p>}
+          {/* The meta description is for Google and share previews only; it isn't repeated under the title. */}
           <ArticleMeta blog={blog} className="mt-5" />
         </div>
       </header>
 
-      {img && (
-        <figure className="max-w-[1100px] mx-auto px-5 sm:px-6 -mt-6 md:-mt-8 relative">
+      {leadSrc && (
+        <figure className="max-w-[860px] mx-auto px-5 sm:px-6 -mt-6 md:-mt-8 relative">
           <div className="relative overflow-hidden rounded-[8px] bg-[#111] shadow-[0_20px_50px_rgba(0,0,0,.15)]">
-            <BlogImage blog={blog} width={1400} priority className="w-full aspect-[16/9] object-cover" />
+            {/* whole image, never cropped — banners often have text right up to the edges */}
+            <img src={cldOptimize(leadSrc, { width: 1400 })} alt={leadAlt} width={1400} loading="eager" fetchPriority="high" decoding="async" className="block w-full h-auto" />
             {video && (
               <button type="button" onClick={() => setLightbox(blog.videoUrl)} aria-label="Play video" className="absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/35 transition-colors">
                 <span className="w-16 h-16 rounded-full bg-primary flex items-center justify-center"><Play size={26} fill="#111" aria-hidden /></span>
               </button>
             )}
           </div>
-          {blog.imageCaption && <figcaption className="mt-2 text-[13px] text-text-secondary text-center">{blog.imageCaption}</figcaption>}
+          {leadCaption && <figcaption className="mt-2 text-[13px] text-text-secondary text-center">{leadCaption}</figcaption>}
         </figure>
       )}
 

@@ -18,6 +18,10 @@ export const blogUrl = (b) => `/blogs/${b.slug}`;
 export const categorySlug = (c) => slugify(c || "uncategorized");
 export const titleOf = (b) => b.headline || b.title || "";
 export const imageOf = (b) => b.heroImage || b.image || b.coverImage || "";
+/** For cards, previews and social shares: the featured image, or else the first image inside the article,
+ *  so a post published without a featured image never shows an empty card. */
+export const firstContentImage = (b) => ((b && Array.isArray(b.sections) ? b.sections : []).find((s) => s && s.type === "image" && s.src) || {}).src || "";
+export const cardImageOf = (b) => imageOf(b) || firstContentImage(b);
 
 const tagList = (b) => (Array.isArray(b.tags) ? b.tags : String(b.tags || "").split(",")).map((t) => String(t).trim().toLowerCase()).filter(Boolean);
 export const hasTag = (b, ...names) => { const t = tagList(b); return names.some((n) => t.includes(n)); };

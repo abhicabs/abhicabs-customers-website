@@ -15,5 +15,5 @@ export default function ArticleMeta({ blog, light = false, className = "" }) {
 export function CategoryTag({ blog, href, light = false }) {
   if (!blog.category) return null;
   const cls = `inline-block w-fit self-start text-[11px] font-black uppercase tracking-[0.14em] px-2.5 py-1 rounded-sm ${light ? "bg-primary text-[#111]" : "bg-primary text-[#111]"}`;
-  return href ? <a href={href} className={`${cls} relative z-10 hover:bg-[#E6AC00]`}>{blog.category}</a> : <span className={cls}>{blog.category}</span>;
+  return href ? <a href={href} className={`${cls} no-touch-target relative z-10 hover:bg-[#E6AC00]`}>{blog.category}</a> : <span className={cls}>{blog.category}</span>;
 }

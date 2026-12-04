@@ -2723,6 +2723,32 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                     {heroUploading && <div className="mt-2 flex items-center gap-2 text-xs text-[#1B1B1B] font-semibold"><Loader size={12} className="animate-spin" /> Uploading…</div>}
                   </div>
 
+                  {/* Reuse an image that is already in the post — no second upload */}
+                  {(() => {
+                    const postImgs = [...new Set((liveSections || []).filter((x) => x && x.type === "image" && x.src).map((x) => x.src))];
+                    if (!postImgs.length) return null;
+                    return (
+                      <div className="mt-3 rounded-lg border border-[#E5E7EB] bg-[#FAFAFA] p-2.5">
+                        <div className="text-[11.5px] font-bold text-[#374151] mb-2">Or use an image from this post</div>
+                        <div className="flex flex-wrap gap-2">
+                          {postImgs.slice(0, 8).map((src) => (
+                            <button key={src} type="button" title="Use as the featured image"
+                              onClick={() => setMeta((p) => ({ ...p, heroImage: src, imageAlt: p.imageAlt || (liveSections.find((x) => x.src === src) || {}).alt || p.title || "" }))}
+                              className="relative w-28 h-[72px] rounded-md overflow-hidden border-2 bg-white"
+                              style={{ borderColor: meta.heroImage === src ? "#F5A623" : "#E5E7EB" }}>
+                              <img src={src} alt="" className="w-full h-full object-cover" />
+                              {meta.heroImage === src && <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#F5A623] text-[10px] font-black text-[#111] flex items-center justify-center">✓</span>}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                  <label className="mt-2 block">
+                    <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Or paste an image link</span>
+                    <input value={meta.heroImage || ""} onChange={(e) => setMeta((p) => ({ ...p, heroImage: e.target.value.trim() }))} placeholder="https://res.cloudinary.com/…" className="wp-input" style={{ fontSize: 12.5, padding: "7px 10px" }} />
+                  </label>
+
                   <div className="mt-2 space-y-2">
                     <label className="block">
                       <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Alt text <span className="text-[#787c82] font-normal">(SEO)</span></span>

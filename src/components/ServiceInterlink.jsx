@@ -1,6 +1,7 @@
 import React from "react";
 import Reveal from "./ui/Reveal";
 import { cldOptimize } from "../utils/cloudinaryUrl";
+import { cardImageOf } from "../lib/blog";
 
 /**
  * Compact service interlink strip — drops into any page to cross-link services.
@@ -74,9 +75,9 @@ export function BlogInterlink({ blogs = [], title = "From Our Blog", max = 3, cl
                 href={`/blogs/${blog.slug}`}
                 className="group rounded-[14px] border border-[#E5E7EB] bg-white overflow-hidden hover:shadow-md transition-all"
               >
-                {blog.heroImage && (
+                {cardImageOf(blog) && (
                   <div className="aspect-[16/9] overflow-hidden">
-                    <img src={cldOptimize(blog.heroImage, { width: 600 })} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={cldOptimize(cardImageOf(blog), { width: 600 })} alt="" loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   </div>
                 )}
                 <div className="p-4">
