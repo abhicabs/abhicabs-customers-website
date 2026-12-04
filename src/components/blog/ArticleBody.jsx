@@ -197,9 +197,9 @@ export default function ArticleBody({ sections, onPlayVideo = () => {} }) {
                         }
                         if (s.type === "image") {
                           const justify = s.alignment === "left" ? "flex-start" : s.alignment === "right" ? "flex-end" : "center";
-                          const figStyle = { maxWidth: "100%", ...(s.imgWidth ? { width: s.imgWidth + "px" } : {}) };
+                          // Width only: the height always follows the image's own shape, so nothing is cropped.
+                          const figStyle = { maxWidth: "100%", margin: 0, ...(s.imgWidth ? { width: s.imgWidth + "px" } : { width: "100%" }) };
                           const imgStyle = { width: "100%", height: "auto", display: "block" };
-                          if (s.imgHeight) { imgStyle.height = s.imgHeight + "px"; imgStyle.objectFit = "cover"; }
                           const hasVideo = !!getEmbedSrc(s.videoUrl);
                           return (
                             <div key={i} style={{ display: "flex", justifyContent: justify }}>

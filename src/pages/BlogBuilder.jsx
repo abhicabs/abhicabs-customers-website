@@ -8,6 +8,7 @@ import {
   Edit3, ArrowLeft, Plus, Upload, Trash2, FileCheck, Settings, Calendar, Globe,
   CircleDot, ChevronsUpDown, Code2, ArrowRight, Users as UsersIcon, Shield, Eye as ViewIcon,
 } from "lucide-react";
+import ImageDetailsPanel from "../components/cms/ImageDetailsPanel";
 import { useAuth } from "../context/BlogAuthContext";
 import SeoAnalyzer from "../components/SeoAnalyzer";
 import PageSeoAnalyzer from "../components/PageSeoAnalyzer";
@@ -154,18 +155,13 @@ const sectionsToHtml = (sections = []) =>
         s.fileSize   ? ` data-filesize="${escapeHtml(s.fileSize)}"` : "",
         ` style="${alignStyle}${figWidth}"`,
       ].join("");
-      const imgStyle = [
-        s.imgWidth  ? `width:${s.imgWidth}px;` : "",
-        s.imgHeight ? `height:${s.imgHeight}px;` : "",
-        (s.imgWidth || s.imgHeight) ? "object-fit:cover;" : "",
-      ].join("");
+      // Width only (the figure's max-width); the image keeps its own shape, so nothing is cropped.
       const imgAttrs = [
         ` src="${escapeHtml(s.src || "")}"`,
         ` alt="${escapeHtml(s.alt || s.caption || "")}"`,
         s.title     ? ` title="${escapeHtml(s.title)}"` : "",
         s.imgWidth  ? ` data-width="${escapeHtml(s.imgWidth)}"` : "",
-        s.imgHeight ? ` data-height="${escapeHtml(s.imgHeight)}"` : "",
-        imgStyle    ? ` style="${imgStyle}"` : "",
+        ` style="width:100%;height:auto;"`,
       ].join("");
       return `<figure${figAttrs}><img${imgAttrs} />${s.caption ? `<figcaption>${escapeHtml(s.caption)}</figcaption>` : ""}</figure>`;
     }
@@ -248,7 +244,7 @@ const htmlToSections = (html = "") => {
       const videoUrl = (tag === "figure" ? node.getAttribute("data-video-url") : null) || "";
       const alignment = (tag === "figure" ? node.getAttribute("data-alignment") : null) || "center";
       const imgWidth = imgEl?.getAttribute("data-width") || imgEl?.style?.width?.replace("px","") || "";
-      const imgHeight = imgEl?.getAttribute("data-height") || imgEl?.style?.height?.replace("px","") || "";
+      const imgHeight = ""; // heights are never fixed — images keep their own shape
       const filename = (tag === "figure" ? node.getAttribute("data-filename") : null) || "";
       const fileFormat = (tag === "figure" ? node.getAttribute("data-format") : null) || "";
       const fileSize = (tag === "figure" ? node.getAttribute("data-filesize") : null) || "";
@@ -320,9 +316,8 @@ function PreviewSection({ s, usedH3, onPlayVideo }) {
   }
   if (s.type === "image") {
     const justify = s.alignment === "left" ? "flex-start" : s.alignment === "right" ? "flex-end" : "center";
-    const figStyle = { maxWidth: "100%", ...(s.imgWidth ? { width: s.imgWidth + "px" } : {}) };
+    const figStyle = { maxWidth: "100%", margin: 0, ...(s.imgWidth ? { width: s.imgWidth + "px" } : { width: "100%" }) };
     const imgStyle = { width: "100%", height: "auto", display: "block" };
-    if (s.imgHeight) { imgStyle.height = s.imgHeight + "px"; imgStyle.objectFit = "cover"; }
     return (
       <div style={{ display: "flex", justifyContent: justify }}>
         <figure className="rounded-2xl overflow-hidden border border-slate-100 bg-slate-50 relative group" style={figStyle}>
@@ -858,6 +853,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
   const linkInputRef = useRef(null);
   const [activeNav, setActiveNav] = useState(initialNav); // "media" / "redirects" / "users" when opened from the blog list
   const [showSettings, setShowSettings] = useState(true);
+  const [leftTab, setLeftTab] = useState("write"); // write | image | seo | publish — one section on screen at a time
   const [showDrafts, setShowDrafts] = useState(false);
   const [editingDate, setEditingDate] = useState(false);
   const [showSchema, setShowSchema] = useState(true);
@@ -1403,8 +1399,10 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
     if (!src) return;
     const alt = img.getAttribute("alt") || "";
     const title = img.getAttribute("title") || "";
-    const width = img.getAttribute("data-width") || img.style.width?.replace("px", "") || "";
-    const height = img.getAttribute("data-height") || img.style.height?.replace("px", "") || "";
+    const rawW = img.getAttribute("data-width") || (/px$/.test(img.style.width || "") ? img.style.width.replace("px", "") : "") || "";
+    // Older posts saved the original pixel size (e.g. 1600) — that just means "full width".
+    const width = rawW && Number(rawW) < 760 ? rawW : "";
+    const height = "";
     const alignment = figure.getAttribute("data-alignment") || "center";
     const videoUrl = figure.getAttribute("data-video-url") || "";
     const filename = figure.getAttribute("data-filename") || "";
@@ -1450,8 +1448,8 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
       setPendingImageUrl(url);
       setContentImageMeta({
         alt: "", title: "", caption: "", description: "", videoUrl: "",
-        width: String(dims.w || ""), height: String(dims.h || ""),
-        alignment: "center", sizePreset: "large",
+        width: "", height: "", // full width of the post by default; the height always follows the image
+        alignment: "center", sizePreset: "full",
         filename: file.name,
         fileFormat: fmt,
         fileSize: kb,
@@ -1481,15 +1479,13 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
     img.alt = alt || "";
     if (title) img.title = title;
     if (width) img.setAttribute("data-width", width);
-    if (height) img.setAttribute("data-height", height);
     const { filename, fileFormat, fileSize } = contentImageMeta;
     if (filename) figure.setAttribute("data-filename", filename);
     if (fileFormat) figure.setAttribute("data-format", fileFormat);
     if (fileSize) figure.setAttribute("data-filesize", fileSize);
-    // Apply inline dimensions
-    if (width) img.style.width = width + "px";
-    if (height) img.style.height = height + "px";
-    if (width || height) img.style.objectFit = "cover";
+    // Size by width only (on the figure); the height follows the image, so it is never cropped.
+    img.style.width = "100%";
+    img.style.height = "auto";
     figure.appendChild(img);
     if (caption) {
       const figcap = document.createElement("figcaption");
@@ -1606,7 +1602,9 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
   const fetchCurrentFile = fetchBlogsFile;
 
   // "Fix" links in the publish checklist: scroll to the field and focus it.
+  const TAB_FOR_FIELD = { "cms-title": "write", "cms-slug": "write", "cms-body": "write", "cms-featured-image": "image", "cms-hero-alt": "image", "cms-meta-title": "seo", "cms-meta-desc": "seo", "cms-focus-kw": "seo", "cms-publish-box": "publish" };
   const jumpToField = (id) => {
+    setLeftTab(TAB_FOR_FIELD[id] || "write");
     if (id === "cms-slug") { setSlugEditing(true); }
     setShowSettings(true);
     setTimeout(() => {
@@ -2197,6 +2195,24 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
         );
       })()}
 
+      {/* Image details — a side panel that opens right away for a new or clicked image (no scrolling to find it) */}
+      {pendingImageUrl && activeNav === "blog" && (
+        <ImageDetailsPanel
+          url={pendingImageUrl}
+          meta={contentImageMeta}
+          setMeta={setContentImageMeta}
+          editing={!!editingFigureRef.current}
+          onApply={insertContentImage}
+          onCancel={cancelContentImage}
+          onRemove={() => {
+            const fig = editingFigureRef.current;
+            if (fig && fig.parentNode) fig.parentNode.removeChild(fig);
+            cancelContentImage();
+            if (bodyRef.current) setBodySnapshot(bodyRef.current.innerHTML);
+          }}
+        />
+      )}
+
       <div className="flex h-screen overflow-hidden nv-root">
         {/* ── MAIN ────────────────────────────────────────────────────── */}
         <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
@@ -2214,7 +2230,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
 
             <div className="ml-auto flex items-center gap-2">
               {activeNav === "blog" && canEdit && (<>
-                <button type="button" onClick={() => document.getElementById("cms-publish-box")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                <button type="button" onClick={() => setLeftTab("publish")}
                   className="hidden sm:flex items-center gap-1.5 text-[12px] font-bold px-3 py-2 rounded-xl border transition-colors"
                   style={readyDone === ready.length ? { background: "#ECFDF5", color: "#059669", borderColor: "#A7F3D0" } : { background: "#FFFBEB", color: "#92400E", borderColor: "#FDE68A" }}
                   title="Open the publish checklist">{readyDone === ready.length ? <CheckCircle size={13} /> : <AlertCircle size={13} />} {readyDone}/{ready.length} ready</button>
@@ -2299,8 +2315,25 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                   className="w-full bg-white border border-[#E5E7EB] rounded-2xl px-5 py-4 text-[1.7em] font-extrabold text-[#111827] placeholder:text-[#aab0a8] placeholder:font-semibold focus:outline-none focus:border-[#1B1B1B] focus:shadow-[0_0_0_3px_rgba(26,97,79,.12)] shadow-sm"
                 />
               </div>
-              {/* Scrollable content below title */}
-              <div className="flex-1 overflow-y-auto">
+              {/* Section tabs — one part of the post on screen at a time, so nothing needs a long scroll */}
+              <div className="shrink-0 flex items-center gap-1 mb-3 p-1 rounded-xl bg-white border border-[#E5E7EB] overflow-x-auto" role="tablist" aria-label="Post sections">
+                {[
+                  ["write", "Content", null],
+                  ["image", "Featured image", !!meta.heroImage],
+                  ["seo", "SEO & settings", !!(meta.metaTitle && meta.description)],
+                  ["publish", "Publish", readyDone === ready.length],
+                ].map(([id, label, done]) => (
+                  <button key={id} type="button" role="tab" aria-selected={leftTab === id} onClick={() => setLeftTab(id)}
+                    className="flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-bold px-3.5 py-2 rounded-lg transition-colors"
+                    style={leftTab === id ? { background: "#111", color: "#fff" } : { background: "transparent", color: "#4B5563" }}>
+                    {label}
+                    {done !== null && <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: done ? "#10B981" : "#F59E0B" }} />}
+                  </button>
+                ))}
+              </div>
+              {/* Section body. Content: the editor fills the height and scrolls inside itself. Other sections scroll here. */}
+              <div className={leftTab === "write" ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "flex-1 min-h-0 overflow-y-auto"}>
+              <div className="flex-1 min-h-0 flex-col" style={{ display: leftTab === "write" ? "flex" : "none" }}>
 
               {!canEdit && (
                 <div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF3C7] border border-[#F5A623]/40 text-[13px] text-[#9a6b00] font-semibold">
@@ -2308,7 +2341,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                 </div>
               )}
               {/* Permalink / slug */}
-              <div className="mt-2 flex items-center flex-wrap gap-2 text-[13px] text-[#6B7280]">
+              <div className="shrink-0 flex items-center flex-wrap gap-2 text-[13px] text-[#6B7280]">
                 <span className="font-semibold">Permalink:</span>
                 <span className="text-[#1B1B1B]">{SITE_BASE}</span>
                 {slugEditing ? (
@@ -2335,17 +2368,17 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
 
               {/* Add Media */}
               {canEdit && (
-              <div className="mt-4 flex items-center gap-2">
+              <div className="shrink-0 mt-2.5 flex items-center gap-2">
                 <button onClick={onImageClick} className="wp-secondary flex items-center gap-1.5">
                   {imageUploading ? <Loader size={13} className="animate-spin" /> : <ImageIcon size={13} />} Add Media
                 </button>
-                <span className="text-[11px] text-[#646970]">Insert an image at your cursor</span>
+                <span className="text-[11px] text-[#646970]">Insert an image at your cursor. Click any image in the post to edit its size, alignment and details.</span>
               </div>)}
 
               {/* Editor box */}
-              <div className="mt-3 bg-white border border-[#E5E7EB] rounded-2xl shadow-sm flex flex-col">
+              <div className="mt-2.5 flex-1 min-h-0 relative bg-white border border-[#E5E7EB] rounded-2xl shadow-sm flex flex-col overflow-hidden">
                 {/* Toolbar — sticks to the top of the page scroll while you scroll the content below */}
-                {canEdit && <div className="sticky top-0 z-10 shrink-0 border-b border-[#E5E7EB] rounded-t-2xl overflow-hidden">
+                {canEdit && <div className="shrink-0 z-10 border-b border-[#E5E7EB] rounded-t-2xl overflow-hidden">
                   <Toolbar
                     exec={exec}
                     onLink={onLink} onUnlink={onUnlink} onImage={onImageClick} onVideo={openVideo} onTable={openTablePicker} onFaq={insertFaq}
@@ -2428,11 +2461,10 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
 
               <div
                   ref={bodyRef} id="cms-body"
-                  className="wp-editor px-5 py-4 text-[15px]"
-                  style={{ minHeight: "600px" }}
+                  className="wp-editor flex-1 min-h-0 overflow-y-auto text-[15px]"
                   contentEditable={canEdit}
                   suppressContentEditableWarning
-                  data-placeholder="Start writing your post…" style={{ minHeight: 420, padding: "28px 32px", fontSize: "15.5px", lineHeight: 1.85, color: "#374151", outline: "none" }}
+                  data-placeholder="Start writing your post…" style={{ padding: "28px 32px", fontSize: "15.5px", lineHeight: 1.85, color: "#374151", outline: "none" }}
                   onFocus={onEditorFocus}
                   onClick={onEditorClick}
                   onKeyDown={onEditorKeyDown}
@@ -2445,190 +2477,12 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
               {/* hidden file inputs */}
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleContentImage(e.target.files[0])} />
 
-              {/* CONTENT IMAGE META PANEL */}
-              {pendingImageUrl && (
-                <div className="meta-box mt-4">
-                  <div className="meta-box-head">
-                    <span className="meta-box-title flex items-center gap-1.5"><ImageIcon size={13} /> {editingFigureRef.current ? "Edit image" : "Image details"}</span>
-                  </div>
-                  <div className="p-4 space-y-3">
-                    {/* Live preview with applied size */}
-                    <div className="rounded-xl overflow-hidden border border-[#E5E7EB] bg-[#F9FAFB] flex" style={{
-                      justifyContent: contentImageMeta.alignment === "left" ? "flex-start" : contentImageMeta.alignment === "right" ? "flex-end" : "center"
-                    }}>
-                      <img src={pendingImageUrl} alt="preview"
-                        style={{
-                          width: contentImageMeta.width ? contentImageMeta.width + "px" : "100%",
-                          height: contentImageMeta.height ? contentImageMeta.height + "px" : "auto",
-                          objectFit: (contentImageMeta.width || contentImageMeta.height) ? "cover" : undefined,
-                          maxWidth: "100%",
-                          display: "block",
-                        }}
-                      />
-                    </div>
+              </div>{/* end Content section */}
 
-                    {/* File info strip */}
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#FAFAF8] p-3 space-y-2">
-                      <p className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">File information</p>
-                      {/* Image URL (read-only, copyable) */}
-                      <div>
-                        <span className="block text-[10px] font-semibold text-[#9CA3AF] mb-0.5">Image URL</span>
-                        <div className="flex items-center gap-1.5">
-                          <input readOnly value={pendingImageUrl || ""}
-                            onFocus={(e) => e.target.select()}
-                            className="flex-1 min-w-0 px-2 py-1 text-[11px] font-mono rounded border border-[#D1D5DB] bg-[#F9FAFB] text-[#1B1B1B] focus:outline-none focus:border-[#1B1B1B]"
-                          />
-                          <button type="button" title="Copy URL"
-                            onClick={() => { try { navigator.clipboard.writeText(pendingImageUrl || ""); } catch (_) {} }}
-                            className="shrink-0 px-2 py-1 text-[11px] font-semibold rounded border border-[#D1D5DB] text-[#1B1B1B] hover:bg-[#F3F4F6] transition-colors">
-                            Copy
-                          </button>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {/* Filename */}
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#9CA3AF] mb-0.5">Filename</span>
-                          <input value={contentImageMeta.filename}
-                            onChange={(e) => setContentImageMeta((p) => ({ ...p, filename: e.target.value }))}
-                            className="w-full px-2 py-1 text-[11px] font-mono rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B] bg-white"
-                          />
-                        </div>
-                        {/* Format */}
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#9CA3AF] mb-0.5">Format</span>
-                          <input value={contentImageMeta.fileFormat}
-                            onChange={(e) => setContentImageMeta((p) => ({ ...p, fileFormat: e.target.value }))}
-                            className="w-full px-2 py-1 text-[11px] font-mono rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B] bg-white"
-                          />
-                        </div>
-                        {/* File size */}
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#9CA3AF] mb-0.5">File size</span>
-                          <input value={contentImageMeta.fileSize}
-                            onChange={(e) => setContentImageMeta((p) => ({ ...p, fileSize: e.target.value }))}
-                            className="w-full px-2 py-1 text-[11px] font-mono rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B] bg-white"
-                          />
-                        </div>
-                        {/* Dimensions (naturalW × naturalH) read-only info */}
-                        <div>
-                          <span className="block text-[10px] font-semibold text-[#9CA3AF] mb-0.5">Original dimensions</span>
-                          <div className="px-2 py-1 text-[11px] font-mono rounded border border-[#E5E7EB] bg-[#F9FAFB] text-[#6B7280]">
-                            {contentImageMeta.naturalW && contentImageMeta.naturalH ? `${contentImageMeta.naturalW} × ${contentImageMeta.naturalH} px` : "—"}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Size preset + Alignment */}
-                    <div className="space-y-2">
-                      <div>
-                        <span className="block mb-1.5 text-[11px] font-semibold text-[#6B7280]">Image size</span>
-                        <div className="flex gap-2">
-                          {[["small","Small",0.33],["medium","Medium",0.66],["large","Large",1]].map(([val,lbl,scale])=>{
-                            const pw=Math.round((Number(contentImageMeta.naturalW)||800)*scale);
-                            const ph=Math.round((Number(contentImageMeta.naturalH)||600)*scale);
-                            const active=contentImageMeta.sizePreset===val;
-                            return(<button key={val} type="button" onClick={()=>setContentImageMeta((p)=>({...p,sizePreset:val,width:String(pw),height:String(ph)}))}
-                              className="flex-1 py-2 rounded-lg text-[12px] font-semibold border transition-all"
-                              style={active?{background:"#1B1B1B",color:"#fff",borderColor:"#1B1B1B"}:{background:"#F9FAFB",color:"#6B7280",borderColor:"#D1D5DB"}}>
-                              {lbl}<span className="block text-[10px] font-normal opacity-70">{pw}×{ph}px</span>
-                            </button>);
-                          })}
-                        </div>
-                      </div>
-                      <div>
-                        <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Alignment</span>
-                        <div className="flex gap-2">
-                          {[["left","⬅ Left"],["center","⬛ Center"],["right","➡ Right"]].map(([val,lbl])=>(
-                            <button key={val} type="button" onClick={()=>setContentImageMeta((p)=>({...p,alignment:val}))}
-                              className="flex-1 py-1.5 rounded-lg text-[12px] font-semibold border transition-all"
-                              style={contentImageMeta.alignment===val?{background:"#1B1B1B",color:"#fff",borderColor:"#1B1B1B"}:{background:"#F9FAFB",color:"#6B7280",borderColor:"#D1D5DB"}}>
-                              {lbl}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* YouTube video URL */}
-                    <label className="block">
-                      <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">YouTube video URL <span className="text-[#787c82] font-normal">(optional — adds play button overlay)</span></span>
-                      <input
-                        value={contentImageMeta.videoUrl}
-                        onChange={(e) => setContentImageMeta((p) => ({ ...p, videoUrl: e.target.value }))}
-                        placeholder="https://www.youtube.com/watch?v=..."
-                        className="w-full px-2.5 py-1.5 text-[12px] rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B]"
-                      />
-                      {contentImageMeta.videoUrl && getYouTubeId(contentImageMeta.videoUrl) && (
-                        <span className="mt-1 flex items-center gap-1 text-[11px] text-[#059669] font-semibold">
-                          <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12"><path d="M8 5v14l11-7z"/></svg>
-                          Valid YouTube URL detected
-                        </span>
-                      )}
-                    </label>
-
-                    {/* Alt text */}
-                    <label className="block">
-                      <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Alt text <span className="text-[#787c82] font-normal">(SEO)</span></span>
-                      <input
-                        value={contentImageMeta.alt}
-                        onChange={(e) => setContentImageMeta((p) => ({ ...p, alt: e.target.value }))}
-                        placeholder="Describe the image for search engines"
-                        className="w-full px-2.5 py-1.5 text-[12px] rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B]"
-                      />
-                    </label>
-
-                    {/* Title */}
-                    <label className="block">
-                      <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Title</span>
-                      <input
-                        value={contentImageMeta.title}
-                        onChange={(e) => setContentImageMeta((p) => ({ ...p, title: e.target.value }))}
-                        placeholder="Image title attribute"
-                        className="w-full px-2.5 py-1.5 text-[12px] rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B]"
-                      />
-                    </label>
-
-                    {/* Caption */}
-                    <label className="block">
-                      <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Caption</span>
-                      <input
-                        value={contentImageMeta.caption}
-                        onChange={(e) => setContentImageMeta((p) => ({ ...p, caption: e.target.value }))}
-                        placeholder="Shown below the image"
-                        className="w-full px-2.5 py-1.5 text-[12px] rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B]"
-                      />
-                    </label>
-
-                    {/* Description */}
-                    <label className="block">
-                      <span className="block mb-1 text-[11px] font-semibold text-[#6B7280]">Description</span>
-                      <textarea
-                        rows={2}
-                        value={contentImageMeta.description}
-                        onChange={(e) => setContentImageMeta((p) => ({ ...p, description: e.target.value }))}
-                        placeholder="Longer description of the image"
-                        className="w-full px-2.5 py-1.5 text-[12px] rounded border border-[#D1D5DB] focus:outline-none focus:border-[#1B1B1B] resize-none"
-                      />
-                    </label>
-
-                    {/* Actions */}
-                    <div className="flex gap-2 pt-1">
-                      <button onClick={insertContentImage} className="wp-primary flex items-center gap-1.5">
-                        <ImageIcon size={13} /> {editingFigureRef.current ? "Update image" : "Insert into post"}
-                      </button>
-                      <button onClick={cancelContentImage} className="wp-secondary">
-                        Cancel
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-
+              {/* Featured image section */}
+              <div style={{ display: leftTab === "image" ? "block" : "none" }} className="pb-10">
               {/* FEATURED IMAGE — moved from the old right sidebar */}
-              {canEdit && (<div className="mt-5">
+              {canEdit && (<div>
               {/* FEATURED IMAGE BOX */}
               <div className="meta-box" id="cms-featured-image">
                 <div className="meta-box-head"><span className="meta-box-title">Featured image</span></div>
@@ -2636,7 +2490,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                   {/* Thumbnail preview — shows play overlay when a video URL is set */}
                   {(meta.heroImage || heroPreview) ? (
                     <div className="relative group">
-                      <img src={meta.heroImage || heroPreview} alt="featured" className="w-full h-28 object-cover rounded border border-slate-100" />
+                      <img src={meta.heroImage || heroPreview} alt="featured" className="w-full max-h-[320px] object-contain rounded border border-slate-100 bg-[#F3F4F6]" />
                       {heroUploading && (
                         <div className="absolute inset-0 flex items-center justify-center rounded bg-black/40 text-white text-[11px] font-semibold gap-2">
                           <Loader size={13} className="animate-spin" /> Uploading…
@@ -2688,8 +2542,13 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
 
               </div>)}
 
+              {!canEdit && <p className="text-[13px] text-[#6B7280]">View-only access.</p>}
+              </div>{/* end Featured image section */}
+
+              {/* SEO & settings section */}
+              <div style={{ display: leftTab === "seo" ? "block" : "none" }} className="pb-10">
               {/* POST SETTINGS / SEO BOX */}
-              <div className="meta-box mt-5">
+              <div className="meta-box">
                 <button className="meta-box-head w-full" onClick={() => setShowSettings((v) => !v)}>
                   <span className="meta-box-title flex items-center gap-1.5"><Settings size={13} /> Post settings &amp; SEO</span>
                   <ChevronDown size={15} className={`text-[#787c82] transition-transform ${showSettings ? "rotate-180" : ""}`} />
@@ -2891,8 +2750,10 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                 )}
               </div>
 
+              </div>{/* end SEO & settings section */}
+
               {/* PUBLISH + SEO — moved from the old right sidebar */}
-              <div className="mt-5 pb-10" id="cms-publish-box">
+              <div className="pb-10" id="cms-publish-box" style={{ display: leftTab === "publish" ? "block" : "none" }}>
               <a href="/admin/seo-audit"
                 className="meta-box"
                 style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", marginBottom: 10, textDecoration: "none", color: "#111827" }}>
