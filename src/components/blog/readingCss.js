@@ -1,7 +1,7 @@
 /** Article typography shared by the public post page and the CMS live preview, so they always match. */
 export const READING_CSS = `
   .blog-content, .blog-content * { font-family: var(--font-sans) !important; }
-  .blog-content p, .blog-content ul li, .blog-content ol li { color:#222 !important; font-size:17px !important; line-height:1.65 !important; }
+  .blog-content p, .blog-content ul li, .blog-content ol li { color:#222 !important; font-size:17px !important; line-height:1.6 !important; }
   /* Text pasted from Google Docs / Word carries its own size and spacing (e.g. 11pt, 1.38) — follow the article's instead. */
   .blog-content p *, .blog-content li * { font-size:inherit !important; line-height:inherit !important; }
   .blog-content ul { list-style: disc; } .blog-content ol { list-style: decimal; }

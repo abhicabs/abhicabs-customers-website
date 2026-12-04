@@ -112,8 +112,10 @@ function BlogArticle({ blog, blogs, isSample }) {
 
       {/* One grid for header + article: share bar | title, banner and text | table of contents.
           The table of contents starts at the top, beside the title, not below the banner. */}
-      <div className="max-w-[1180px] mx-auto px-5 sm:px-6 pt-6 pb-10 md:pt-10 md:pb-14 grid lg:grid-cols-[64px_minmax(0,720px)_280px] gap-x-10 justify-center">
-        <div className="lg:col-start-2 lg:row-start-1 min-w-0">
+      {/* Same 1264px container as the site header, so the article starts at the logo's left edge
+          and the table of contents ends at the right edge. */}
+      <div className="max-w-[1264px] mx-auto px-5 sm:px-6 pt-6 pb-10 md:pt-10 md:pb-14 grid lg:grid-cols-[minmax(0,800px)_280px] gap-x-12 lg:justify-between">
+        <div className="lg:col-start-1 lg:row-start-1 min-w-0">
           <header>
             <Breadcrumb items={[["Home", "/"], ["Blog", ROUTES.blogs], ...(blog.category ? [[blog.category, `/blogs?category=${categorySlug(blog.category)}`]] : []), [titleOf(blog), null]]} />
             <CategoryTag blog={blog} href={`/blogs?category=${categorySlug(blog.category)}`} />
@@ -138,9 +140,7 @@ function BlogArticle({ blog, blogs, isSample }) {
           )}
         </div>
 
-        <aside className="hidden lg:block lg:col-start-1 lg:row-start-2 pt-7"><div className="sticky top-32"><ShareBar url={url} title={titleOf(blog)} vertical /></div></aside>
-
-        <div className="lg:col-start-2 lg:row-start-2 min-w-0 pt-6 md:pt-7">
+        <div className="lg:col-start-1 lg:row-start-2 min-w-0 pt-6 md:pt-7">
           {/* Mobile / tablet table of contents */}
           {toc.length > 0 && (
             <details data-no-hover className="lg:hidden mb-8 border border-border rounded-[8px] p-4 bg-[#FAFAFA]">
@@ -160,7 +160,7 @@ function BlogArticle({ blog, blogs, isSample }) {
           </aside>
 
           {/* Share (mobile) */}
-          <div className="lg:hidden mt-8 pt-6 border-t border-border"><ShareBar url={url} title={titleOf(blog)} /></div>
+          <div className="mt-8 pt-6 border-t border-border"><ShareBar url={url} title={titleOf(blog)} /></div>
 
           {/* Previous / next */}
           {(newer || older) && (
@@ -174,7 +174,7 @@ function BlogArticle({ blog, blogs, isSample }) {
         </div>
 
         {/* Desktop sidebar: TOC */}
-        <aside className="hidden lg:block lg:col-start-3 lg:row-start-1 lg:row-span-2">
+        <aside className="hidden lg:block lg:col-start-2 lg:row-start-1 lg:row-span-2">
           {toc.length > 0 && (
             <nav aria-label="Table of contents" className="sticky top-28 max-h-[calc(100vh-8rem)] overflow-y-auto pr-1">
               <p className="text-[12px] font-black uppercase tracking-[0.14em] text-text-secondary mb-3">In this article</p>
