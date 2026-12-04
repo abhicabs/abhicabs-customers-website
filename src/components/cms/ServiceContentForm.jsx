@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, createContext, useContext, useRef } from "react";
 import { TRIP_MODES, FEATURE_ICONS, LISTINGS } from "../../lib/servicePage";
 import { DEFAULT_LAYOUT, CUSTOM_SECTION_TYPES, newCustomSection } from "../ServiceLanding";
 import { ArrowUp, ArrowDown, Eye, EyeOff, Plus, Trash2, Copy, ChevronDown, ChevronUp, Pencil } from "lucide-react";
@@ -33,20 +33,30 @@ const set = (obj, path, value) => {
 };
 const fid = (path) => `svc-f-${path.join("-")}`;
 
+// One section is on screen at a time. The form registers its tab setter here so the checklist's
+// "Fix" links (and the Layout Manager's edit buttons) can open the right section first.
+const TabCtx = createContext(null);
+let openSectionTab = null;
 export function jumpToServiceField(id) {
-  const el = document.getElementById(id);
+  let el = document.getElementById(id);
   if (!el) return;
-  // whole sections open at their top; single fields are centred
-  el.scrollIntoView({ behavior: "smooth", block: id.startsWith("svc-sec-") ? "start" : "center" });
-  const target = el.matches("input,textarea,select,button") ? el : el.querySelector("input,textarea,select,button");
-  try { (target || el).focus({ preventScroll: true }); } catch (_) {}
+  const sec = id.startsWith("svc-sec-") ? id : el.closest("section[id^='svc-sec-']")?.id;
+  if (sec && openSectionTab) openSectionTab(sec);
+  // wait for the section to be shown, then bring the field into view
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el = document.getElementById(id); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: id.startsWith("svc-sec-") ? "start" : "center" });
+    const target = el.matches("input,textarea,select,button") ? el : el.querySelector("input,textarea,select,button");
+    try { (target || el).focus({ preventScroll: true }); } catch (_) {}
+  }));
 }
 
 // ── Reusable form building blocks ──
 function Group({ id, title, hint, disabled, collapsible = false, children }) {
   const [open, setOpen] = useState(true);
+  const active = useContext(TabCtx);
   return (
-    <section id={id} style={{ ...box, opacity: disabled ? 0.5 : 1 }}>
+    <section id={id} style={{ ...box, opacity: disabled ? 0.5 : 1, ...(active && active !== id ? { display: "none" } : null) }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, cursor: collapsible ? "pointer" : "default" }} onClick={collapsible ? () => setOpen(!open) : undefined}>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 14.5, fontWeight: 900, color: "#111" }}>{title}</div>
@@ -154,8 +164,9 @@ function LayoutManager({ layout, customSections = [], mode, canEdit, onChange, o
     onChange(next);
   };
 
+  const active = useContext(TabCtx);
   return (
-    <section id="svc-sec-layout" style={{ ...box, background: "#FAFAFA", borderColor: "#E5E7EB" }}>
+    <section id="svc-sec-layout" style={{ ...box, background: "#FAFAFA", borderColor: "#E5E7EB", ...(active && active !== "svc-sec-layout" ? { display: "none" } : null) }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
         <div>
           <div style={{ fontSize: 14.5, fontWeight: 900, color: "#111" }}>📐 Layout Manager</div>
@@ -187,9 +198,7 @@ function LayoutManager({ layout, customSections = [], mode, canEdit, onChange, o
 
               {/* Edit — scroll to section editor */}
               <button type="button" onClick={() => {
-                const secId = isCustom ? `svc-sec-${item.id}` : `svc-sec-${item.id}`;
-                const el = document.getElementById(secId);
-                if (el) { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+                jumpToServiceField(`svc-sec-${item.id}`);
               }} title="Edit section" style={{ ...iconBtn, color: "#3B82F6" }}><Pencil size={13} /></button>
 
               {canEdit && <button type="button" onClick={() => toggle(idx)} title={hidden ? "Show" : "Hide"} style={{ ...iconBtn, color: hidden ? "#DC2626" : "#16A34A" }}>{hidden ? <EyeOff size={14} /> : <Eye size={14} />}</button>}
@@ -483,30 +492,39 @@ export default function ServiceContentForm({ content: c, onChange, canEdit = tru
   }
   navItems.push(["SEO", "svc-sec-seo"]);
 
-  // Highlight the tab of the section currently on screen.
-  const [activeTab, setActiveTab] = useState(null);
-  const navKey = navItems.map((n) => n[1]).join("|");
-  useEffect(() => {
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return undefined;
-    const els = navKey.split("|").map((id) => document.getElementById(id)).filter(Boolean);
-    const io = new IntersectionObserver((entries) => {
-      const on = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-      if (on[0]) setActiveTab(on[0].target.id);
-    }, { rootMargin: "-150px 0px -55% 0px" });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [navKey]);
+  // One section at a time — pick it from the tabs (starts on the Hero, the first thing visitors see).
+  const [tabSel, setTabSel] = useState("svc-sec-hero");
+  const activeTab = navItems.some((n) => n[1] === tabSel) ? tabSel : (navItems.find((n) => n[1] === "svc-sec-hero") || navItems[0])[1];
+  const topRef = useRef(null);
+  const showTab = (id) => {
+    setTabSel(id);
+    // if the form top has scrolled away, bring the tabs back to the top of the screen
+    requestAnimationFrame(() => {
+      const el = topRef.current; if (!el) return;
+      if (el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
+  useEffect(() => { openSectionTab = setTabSel; return () => { if (openSectionTab === setTabSel) openSectionTab = null; }; }, []);
+  const tabIdx = navItems.findIndex((n) => n[1] === activeTab);
+  const prevTab = navItems[tabIdx - 1];
+  const nextTab = navItems[tabIdx + 1];
+  const layoutOf = (secId) => layout.find((l) => `svc-sec-${l.id}` === secId);
 
   return (
-    <div>
+    <TabCtx.Provider value={activeTab}>
+    <div ref={topRef} style={{ scrollMarginTop: 60 }}>
       <datalist id="svc-groups">{groups.map((g) => <option key={g} value={g} />)}</datalist>
       <datalist id="svc-images">{SITE_IMAGES.map((s) => <option key={s} value={s} />)}</datalist>
 
       {/* Jump bar */}
-      <nav aria-label="Jump to section" style={{ position: "sticky", top: 56, zIndex: 5, background: "rgba(249,250,251,.96)", backdropFilter: "blur(4px)", padding: "10px 0", marginBottom: 8, display: "flex", flexWrap: "wrap", gap: 6, borderBottom: "1px solid #EEF0F3" }}>
-        {navItems.map(([label, id]) => (
-          <button key={id} type="button" onClick={() => jumpToServiceField(id)} aria-current={activeTab === id ? "true" : undefined} style={{ flex: "none", fontSize: 12, fontWeight: 700, padding: "6px 12px", borderRadius: 999, border: `1px solid ${activeTab === id ? "#111" : "#E5E7EB"}`, background: activeTab === id ? "#111" : "#fff", color: activeTab === id ? "#fff" : "#374151", cursor: "pointer", whiteSpace: "nowrap" }}>{label}</button>
-        ))}
+      <nav aria-label="Page sections" role="tablist" style={{ position: "sticky", top: 56, zIndex: 5, background: "rgba(249,250,251,.96)", backdropFilter: "blur(4px)", padding: "10px 0", marginBottom: 8, display: "flex", flexWrap: "wrap", gap: 6, borderBottom: "1px solid #EEF0F3" }}>
+        {navItems.map(([label, id]) => {
+          const hiddenSec = layoutOf(id) && !layoutOf(id).enabled;
+          return (
+            <button key={id} type="button" role="tab" onClick={() => showTab(id)} aria-selected={activeTab === id} title={hiddenSec ? "This section is hidden on the page (turn it on in Layout)" : undefined}
+              style={{ flex: "none", fontSize: 12, fontWeight: 700, padding: "6px 12px", borderRadius: 999, border: `1px solid ${activeTab === id ? "#111" : "#E5E7EB"}`, background: activeTab === id ? "#111" : "#fff", color: activeTab === id ? "#fff" : "#374151", cursor: "pointer", whiteSpace: "nowrap", opacity: hiddenSec && activeTab !== id ? 0.5 : 1, textDecoration: hiddenSec ? "line-through" : "none" }}>{label}</button>
+          );
+        })}
       </nav>
 
       {/* Layout Manager */}
@@ -661,6 +679,13 @@ export default function ServiceContentForm({ content: c, onChange, canEdit = tru
         <Field label="SEO title" htmlFor={fid(["seo","title"])} counter={<Counter n={val(["seo","title"]).length} lo={30} hi={60} />}>{T(["seo","title"])}</Field>
         <Field label="Meta description" htmlFor={fid(["seo","description"])} counter={<Counter n={val(["seo","description"]).length} lo={120} hi={160} />}>{A(["seo","description"],2)}</Field>
       </Group>
+
+      {/* step through the sections without scrolling back up */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4 }}>
+        {prevTab && <button type="button" onClick={() => showTab(prevTab[1])} style={{ fontSize: 12.5, fontWeight: 700, padding: "8px 14px", borderRadius: 10, border: "1px solid #E5E7EB", background: "#fff", color: "#374151", cursor: "pointer" }}>← {prevTab[0]}</button>}
+        {nextTab && <button type="button" onClick={() => showTab(nextTab[1])} style={{ marginLeft: "auto", fontSize: 12.5, fontWeight: 800, padding: "8px 16px", borderRadius: 10, border: "1px solid #111", background: "#111", color: "#fff", cursor: "pointer" }}>Next: {nextTab[0]} →</button>}
+      </div>
     </div>
+    </TabCtx.Provider>
   );
 }

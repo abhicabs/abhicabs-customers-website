@@ -26,11 +26,9 @@ export default function ServiceWorkspace({ slug, content, onChange, canEdit, gro
       `}</style>
       <div style={{ minWidth: 0 }}>
         <div id="svc-checklist" style={{ scrollMarginTop: 12 }}>
-          <ChecklistPanel items={items} onFix={jumpToServiceField} className="mb-4" collapsible columns={2} />
+          <ChecklistPanel items={items} onFix={jumpToServiceField} className="mb-3" collapsible columns={2} defaultOpen={false} openEvent="svc-open-checklist" title="Ready to publish? Click to see what's missing" />
         </div>
         <ServiceContentForm content={content} onChange={onChange} canEdit={canEdit} groups={groups} onUpload={onUpload} />
-        {/* room after the last section, so its tab can scroll it up to the top too */}
-        <div aria-hidden style={{ height: "45vh" }} />
       </div>
       <div className="svc-ws-preview">
         <ServiceLivePreview slug={slug} content={content} liveUrl={liveUrl} />

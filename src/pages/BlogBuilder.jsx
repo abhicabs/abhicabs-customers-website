@@ -178,13 +178,72 @@ const sectionsToHtml = (sections = []) =>
       </div>
     );
   if (s.type === "table") {
-      const head = `<thead><tr>${(s.headers || []).map((h) => `<th style="font-weight:700">${escapeHtml(h)}</th>`).join("")}</tr></thead>`;
-      const body = `<tbody>${(s.rows || []).map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
-      return `<table data-themed="${s.themed ? "1" : "0"}">${head}${body}</table>`;
+      const w = Math.max((s.headers || []).length, ...(s.rows || []).map((r) => r.length), 1);
+      const pad = (r) => Array.from({ length: w }, (_, i) => r[i] || "");
+      return gridToTableHtml({ headers: (s.headers || []).length ? pad(s.headers) : [], rows: (s.rows || []).map(pad) }, s.themed);
     }
 
     return `<p>${escapeHtml(s.text || "")}</p>`;
   }).join("");
+
+// ─── tables → a clean rectangular grid ───────────────────────────────────────
+// Pasted tables (Word, Google Docs, websites) often have merged cells (rowspan/colspan), rows with
+// missing cells or empty spare columns. The site draws a plain grid, so everything is turned into
+// equal-length rows here: merged cells are spread out, short rows padded, empty rows/columns dropped.
+const cellText = (c) => (c.innerText ?? c.textContent ?? "").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim();
+const tableToGrid = (table) => {
+  const trs = Array.from(table.rows || table.querySelectorAll("tr"));
+  const grid = []; const isHead = [];
+  trs.forEach((tr, r) => {
+    grid[r] = grid[r] || [];
+    isHead[r] = tr.parentElement?.tagName === "THEAD" || (Array.from(tr.cells).length > 0 && Array.from(tr.cells).every((c) => c.tagName === "TH"));
+    let c = 0;
+    Array.from(tr.cells).forEach((cell) => {
+      while (grid[r][c] !== undefined) c++;
+      const cs = Math.max(1, Math.min(20, Number(cell.colSpan) || 1));
+      const rs = Math.max(1, Math.min(50, Number(cell.rowSpan) || 1));
+      const text = cellText(cell);
+      for (let dr = 0; dr < rs; dr++) for (let dc = 0; dc < cs; dc++) {
+        grid[r + dr] = grid[r + dr] || [];
+        grid[r + dr][c + dc] = dr === 0 && dc === 0 ? text : "";
+      }
+      c += cs;
+    });
+  });
+  const width = Math.max(0, ...grid.map((row) => (row ? row.length : 0)));
+  let rows = grid.map((row) => Array.from({ length: width }, (_, i) => (row && row[i]) || ""));
+  // header = the first row when it is a <thead>/<th> row
+  let headers = [];
+  if (rows.length && isHead[0]) { headers = rows[0]; rows = rows.slice(1); }
+  rows = rows.filter((row) => row.some((v) => v));
+  // drop columns with no data whose header is empty or just repeats an earlier header
+  const keep = Array.from({ length: width }, (_, i) => {
+    if (rows.some((row) => row[i])) return true;
+    const h = headers[i] || "";
+    return !!h && headers.indexOf(h) === i;
+  });
+  if (keep.some((k) => !k) && keep.some((k) => k)) {
+    headers = headers.filter((_, i) => keep[i]);
+    rows = rows.map((row) => row.filter((_, i) => keep[i]));
+  }
+  return { headers, rows };
+};
+const TH_STYLE = "border:2px solid #1B1B1B;padding:10px 12px;background:#EAF7F0;font-weight:700";
+const TD_STYLE = "border:2px solid #1B1B1B;padding:10px 12px";
+const gridToTableHtml = ({ headers, rows }, themed) => {
+  const esc = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const head = headers.length ? `<thead><tr>${headers.map((h) => `<th style="${TH_STYLE}">${esc(h) || "<br>"}</th>`).join("")}</tr></thead>` : "";
+  const body = `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="${TD_STYLE}">${esc(c) || "<br>"}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  return `<table data-themed="${themed ? "1" : "0"}" style="border-collapse:collapse;width:100%;margin:1em 0">${head}${body}</table>`;
+};
+// A table needs tidying when it has merged cells or rows of different lengths.
+const tableIsRagged = (table) => {
+  const trs = Array.from(table.rows || []);
+  if (!trs.length) return false;
+  if (table.querySelector("[rowspan]:not([rowspan='1']),[colspan]:not([colspan='1'])")) return true;
+  const n = trs[0].cells.length;
+  return trs.some((tr) => tr.cells.length !== n);
+};
 
 // ─── editor HTML  →  sections[] ───────────────────────────────────────────────
 // Parses what the user typed back into the section schema the live site renders.
@@ -264,10 +323,7 @@ const htmlToSections = (html = "") => {
       return;
     }
     if (tag === "table") {
-      const headers = Array.from(node.querySelectorAll("thead th, thead td")).map((c) => c.textContent.trim());
-      const bodyRows = Array.from(node.querySelectorAll("tbody tr"));
-      const rowSource = bodyRows.length ? bodyRows : Array.from(node.querySelectorAll("tr")).slice(headers.length ? 1 : 0);
-      const rows = rowSource.map((tr) => Array.from(tr.querySelectorAll("td,th")).map((c) => c.textContent.trim()));
+      const { headers, rows } = tableToGrid(node);
       out.push({ type: "table", headers, rows, themed: node.getAttribute("data-themed") === "1" });
       return;
     }
@@ -385,7 +441,9 @@ function PreviewSection({ s, usedH3, onPlayVideo }) {
         ))}
       </div>
     );
-  if (s.type === "table")
+  if (s.type === "table") {
+    const w = Math.max((s.headers || []).length, ...(s.rows || []).map((r) => r.length), 1);
+    s = { ...s, headers: (s.headers || []).length ? Array.from({ length: w }, (_, i) => s.headers[i] || "") : [], rows: (s.rows || []).map((r) => Array.from({ length: w }, (_, i) => r[i] || "")) };
     return (
       <div className="overflow-x-auto rounded-xl border border-[#1B1B1B]">
         <table className="w-full text-[14px] text-slate-600 leading-relaxed border-collapse">
@@ -394,6 +452,7 @@ function PreviewSection({ s, usedH3, onPlayVideo }) {
         </table>
       </div>
     );
+  }
   return <p className="text-[14px] leading-relaxed text-slate-600" style={{ textAlign: s.align || undefined }} dangerouslySetInnerHTML={{ __html: s.text }} />;
 }
 
@@ -712,20 +771,48 @@ function ToolbarButton({ title, onClick, active, children, label }) {
   );
 }
 
-function Toolbar({ exec, onLink, onUnlink, onImage, onVideo, onTable, onFaq, format, setFormat, color, setColor, imageUploading, activeFormats }) {
+function Toolbar({ exec, onLink, onUnlink, onImage, onVideo, onTable, onFaq, format, setFormat, color, setColor, imageUploading, activeFormats, onAddBlock }) {
   const [colorOpen, setColorOpen] = useState(false);
+  const [blockMenu, setBlockMenu] = useState(null); // {x,y} of the "+ Block" menu (fixed, so it is never clipped)
+  useEffect(() => {
+    if (!blockMenu) return;
+    const close = () => setBlockMenu(null);
+    window.addEventListener("resize", close); document.addEventListener("scroll", close, true);
+    return () => { window.removeEventListener("resize", close); document.removeEventListener("scroll", close, true); };
+  }, [blockMenu]);
   const af = activeFormats || { bold: false, italic: false, underline: false, link: false };
   const sep = <span style={{ width: 1, alignSelf: "stretch", margin: "4px 6px", background: "linear-gradient(180deg,transparent,#E5E7EB,transparent)", borderRadius: 1 }} />;
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, padding: "10px 14px", borderBottom: "1px solid #F3F4F6", background: "linear-gradient(180deg,#FAFAFA,#F6F6F8)", borderRadius: "18px 18px 0 0" }}>
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, padding: "6px 10px", background: "linear-gradient(180deg,#FAFAFA,#F6F6F8)", borderRadius: "16px 16px 0 0" }}>
+      {/* + Block: add a new block below the current line */}
+      {onAddBlock && (
+        <button type="button" onMouseDown={(e) => e.preventDefault()}
+          onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setBlockMenu((m) => (m ? null : { x: r.left, y: r.bottom + 4 })); }}
+          title="Add a new block below the current line"
+          className="h-8 px-2.5 mr-1 flex items-center gap-1 rounded-[10px] text-[12.5px] font-bold text-[#111] bg-[#FFF3D6] border border-[#F5D48A] hover:bg-[#FFE9B3]">
+          <Plus size={14} /> Block
+        </button>
+      )}
+      {blockMenu && (
+        <>
+          <div className="fixed inset-0 z-[60]" onMouseDown={(e) => { e.preventDefault(); setBlockMenu(null); }} />
+          <div role="menu" className="fixed z-[61] w-52 py-1.5 bg-white rounded-xl border border-[#E5E7EB] shadow-[0_12px_32px_rgba(0,0,0,0.14)]" style={{ left: blockMenu.x, top: blockMenu.y }}>
+            {BLOCK_BUTTONS.map((b) => (
+              <button key={b.id} type="button" role="menuitem" onMouseDown={(e) => e.preventDefault()}
+                onClick={() => { setBlockMenu(null); onAddBlock(b.id); }}
+                className="w-full text-left px-3.5 py-1.5 text-[13px] font-semibold text-[#374151] hover:bg-[#FFF8E6]">{b.label}</button>
+            ))}
+          </div>
+        </>
+      )}
       {/* Format / Paragraph + H1–H6 */}
       <div className="relative">
         <select
           value={format}
           onChange={(e) => { setFormat(e.target.value); }}
-          className="h-9 pl-3 pr-8 text-[13px] font-semibold text-[#374151] bg-white border border-[#E5E7EB] rounded-[10px] appearance-none cursor-pointer focus:outline-none focus:border-[#F5A623] focus:ring-2 focus:ring-[#F5A62320]"
-          style={{ minWidth: 130, transition: "all 0.2s" }}
+          className="h-8 pl-2.5 pr-7 text-[12.5px] font-semibold text-[#374151] bg-white border border-[#E5E7EB] rounded-[10px] appearance-none cursor-pointer focus:outline-none focus:border-[#F5A623] focus:ring-2 focus:ring-[#F5A62320]"
+          style={{ minWidth: 112, transition: "all 0.2s" }}
         >
           <option value="p">Paragraph</option>
           <option value="h1">Heading 1</option>
@@ -734,6 +821,7 @@ function Toolbar({ exec, onLink, onUnlink, onImage, onVideo, onTable, onFaq, for
           <option value="h4">Heading 4</option>
           <option value="h5">Heading 5</option>
           <option value="h6">Heading 6</option>
+          <option value="blockquote">Quote</option>
         </select>
         <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#374151]" />
       </div>
@@ -788,8 +876,8 @@ function Toolbar({ exec, onLink, onUnlink, onImage, onVideo, onTable, onFaq, for
       </div>
       {sep}
 
-      <ToolbarButton title="Insert image" onClick={onImage}>
-        {imageUploading ? <Loader size={16} className="animate-spin" /> : <ImageIcon size={16} />}
+      <ToolbarButton title="Add an image at the cursor — click any image in the post to edit it" onClick={onImage}>
+        <span className="flex items-center gap-1 text-[12px] font-bold text-[#374151]">{imageUploading ? <Loader size={15} className="animate-spin" /> : <ImageIcon size={15} />} Image</span>
       </ToolbarButton>
       <ToolbarButton title="Insert video (YouTube or Vimeo)" onClick={onVideo}>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -856,13 +944,16 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
   const [leftTab, setLeftTab] = useState("write"); // write | image | seo | publish — one section on screen at a time
   const [showDrafts, setShowDrafts] = useState(false);
   const [editingDate, setEditingDate] = useState(false);
-  const [showSchema, setShowSchema] = useState(true);
+  const [showSchema, setShowSchema] = useState(false);
   const [showJsonLd, setShowJsonLd] = useState(false);
   const [collapsedSchemas, setCollapsedSchemas] = useState({});
   const [schemas, setSchemas] = useState(() => initSchemas());
   const [imageVideoPopup, setImageVideoPopup] = useState(null); // { videoUrl } for content image lightbox
   const [slugEditing, setSlugEditing] = useState(false);
   const [showTablePicker, setShowTablePicker] = useState(false);
+  const [tableCell, setTableCell] = useState(null); // the table cell the cursor is in (for the table tools bar)
+  const [showPreview, setShowPreview] = useState(() => { try { return localStorage.getItem("abhicabs_cms_preview") !== "0"; } catch { return true; } });
+  useEffect(() => { try { localStorage.setItem("abhicabs_cms_preview", showPreview ? "1" : "0"); } catch (_) {} }, [showPreview]);
   const [tableRows, setTableRows] = useState(3);
   const [tableCols, setTableCols] = useState(3);
 
@@ -988,6 +1079,9 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
         savedSelection.current = sel.getRangeAt(0).cloneRange();
         syncActiveFormats();
         syncFormatState();
+        let n = sel.getRangeAt(0).startContainer; if (n && n.nodeType === 3) n = n.parentNode;
+        const cell = n && n.closest ? n.closest("td,th") : null;
+        setTableCell(cell && bodyRef.current && bodyRef.current.contains(cell) ? cell : null);
       }
     };
     document.addEventListener("selectionchange", handler);
@@ -1019,7 +1113,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount || !selectionInsideBody(sel.getRangeAt(0))) return;
       const tag = (topBlockOf(sel.getRangeAt(0).startContainer)?.tagName || "P").toLowerCase();
-      setFormat(/^h[1-6]$/.test(tag) ? tag : "p");
+      setFormat(/^h[1-6]$/.test(tag) || tag === "blockquote" ? tag : "p");
     } catch (_) {}
   };
 
@@ -1330,8 +1424,8 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
     setShowTablePicker(false);
     const r = Math.max(1, Number(rows) || 3);
     const cl = Math.max(1, Number(cols) || 3);
-    const headerRow = Array(cl).fill('<th style="border:2px solid #1B1B1B;padding:10px 12px;background:#EAF7F0;font-weight:700">Header</th>').join("");
-    const bodyRow   = Array(cl).fill('<td style="border:2px solid #1B1B1B;padding:10px 12px">Cell</td>').join("");
+    const headerRow = Array(cl).fill(`<th style="${TH_STYLE}">Header</th>`).join("");
+    const bodyRow   = Array(cl).fill(`<td style="${TD_STYLE}">Cell</td>`).join("");
     const bodyRows  = r > 1 ? Array(r - 1).fill(`<tr>${bodyRow}</tr>`).join("") : "";
     const tableHtml = `<table style="border-collapse:collapse;width:100%;margin:1em 0"><thead><tr>${headerRow}</tr></thead><tbody>${bodyRows}</tbody></table><p><br/></p>`;
     const sel = window.getSelection();
@@ -1339,6 +1433,83 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
     document.execCommand("insertHTML", false, tableHtml);
     if (bodyRef.current) setBodySnapshot(bodyRef.current.innerHTML);
   };
+
+  // ── Table tools (shown while the cursor is in a table) ──
+  const afterTableEdit = (focusCell) => {
+    if (bodyRef.current) setBodySnapshot(bodyRef.current.innerHTML);
+    if (focusCell && focusCell.isConnected) {
+      const r = document.createRange(); r.selectNodeContents(focusCell); r.collapse(true);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r); bodyRef.current?.focus({ preventScroll: true });
+      setTableCell(focusCell);
+    } else setTableCell(null);
+  };
+  const tidyTableEl = (table) => {
+    const grid = tableToGrid(table);
+    if (!grid.rows.length && !grid.headers.length) { table.remove(); return null; }
+    const tmp = document.createElement("div");
+    tmp.innerHTML = gridToTableHtml(grid, table.getAttribute("data-themed") === "1");
+    const fresh = tmp.firstChild; table.replaceWith(fresh); return fresh;
+  };
+  const tidyAllTables = () => {
+    const el = bodyRef.current; if (!el) return false;
+    let changed = false;
+    el.querySelectorAll("table").forEach((t) => { if (tableIsRagged(t)) { tidyTableEl(t); changed = true; } });
+    return changed;
+  };
+  const tableOp = (op) => {
+    const cell = tableCell; if (!cell || !cell.isConnected) return;
+    let table = cell.closest("table"); if (!table) return;
+    let tr = cell.parentElement; let rIdx = tr.rowIndex; let cIdx = cell.cellIndex;
+    if (tableIsRagged(table)) { // make it a clean grid first, then find the same spot
+      table = tidyTableEl(table); if (!table) return afterTableEdit(null);
+      tr = table.rows[Math.min(rIdx, table.rows.length - 1)]; cIdx = Math.min(cIdx, tr.cells.length - 1); rIdx = tr.rowIndex;
+    }
+    const mk = (tag) => { const c = document.createElement(tag); c.setAttribute("style", tag === "th" ? TH_STYLE : TD_STYLE); c.innerHTML = "<br>"; return c; };
+    const rows = Array.from(table.rows);
+    if (op === "rowBelow" || op === "rowAbove") {
+      const n = rows[0]?.cells.length || 1;
+      const nr = document.createElement("tr"); for (let i = 0; i < n; i++) nr.appendChild(mk("td"));
+      if (tr.parentElement.tagName === "THEAD") { let tb = table.tBodies[0]; if (!tb) { tb = document.createElement("tbody"); table.appendChild(tb); } tb.insertBefore(nr, tb.firstChild); }
+      else if (op === "rowAbove") tr.parentElement.insertBefore(nr, tr); else tr.parentElement.insertBefore(nr, tr.nextSibling);
+      return afterTableEdit(nr.cells[Math.min(cIdx, n - 1)]);
+    }
+    if (op === "colRight" || op === "colLeft") {
+      const at = op === "colRight" ? cIdx + 1 : cIdx;
+      rows.forEach((row) => { const c = mk(row.parentElement.tagName === "THEAD" || (row.cells[0] && row.cells[0].tagName === "TH") ? "th" : "td"); row.insertBefore(c, row.cells[at] || null); });
+      return afterTableEdit(tr.cells[at]);
+    }
+    if (op === "delRow") {
+      const next = rows[rIdx + 1] || rows[rIdx - 1];
+      tr.remove();
+      if (!table.rows.length) { table.remove(); return afterTableEdit(null); }
+      return afterTableEdit(next && next.isConnected ? next.cells[Math.min(cIdx, next.cells.length - 1)] : null);
+    }
+    if (op === "delCol") {
+      if ((rows[0]?.cells.length || 0) <= 1) { table.remove(); return afterTableEdit(null); }
+      rows.forEach((row) => row.cells[cIdx] && row.cells[cIdx].remove());
+      return afterTableEdit(tr.cells[Math.max(0, cIdx - 1)]);
+    }
+    if (op === "header") { // make the cursor's row the header row
+      const toTag = (row, tag) => Array.from(row.cells).forEach((c) => { const n = mk(tag); n.innerHTML = c.innerHTML || "<br>"; c.replaceWith(n); });
+      let thead = table.tHead; if (thead) Array.from(thead.rows).forEach((row) => { toTag(row, "td"); (table.tBodies[0] || table).insertBefore(row, (table.tBodies[0] || table).firstChild); });
+      thead = table.createTHead(); toTag(tr, "th"); thead.appendChild(tr);
+      return afterTableEdit(tr.cells[cIdx]);
+    }
+    if (op === "tidy") { const t = tidyTableEl(table); return afterTableEdit(t ? t.rows[0]?.cells[0] : null); }
+    if (op === "delete") {
+      const p = document.createElement("p"); p.innerHTML = "<br>"; table.replaceWith(p);
+      return afterTableEdit(p);
+    }
+  };
+  // Pasted tables with merged cells / uneven rows are straightened out right away, so the editor
+  // shows exactly the grid that will be published.
+  useEffect(() => {
+    const el = bodyRef.current; if (!el) return;
+    const onPasteDone = () => setTimeout(() => { if (tidyAllTables()) setBodySnapshot(el.innerHTML); }, 0);
+    el.addEventListener("paste", onPasteDone);
+    const t = setTimeout(() => { if (tidyAllTables()) setBodySnapshot(el.innerHTML); }, 600); // drafts / older posts
+    return () => { el.removeEventListener("paste", onPasteDone); clearTimeout(t); };
+  }, [activeNav]);
 
   const insertFaq = () => {
     const faqHtml = '<dl><dt><strong>Question?</strong></dt><dd>Answer goes here.</dd></dl><p><br/></p>';
@@ -2009,7 +2180,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
         .wp-link:hover { color:#D97706; text-decoration:underline; text-underline-offset:2px; }
 
         /* ══════ TOOLBAR ══════ */
-        .nv-toolbtn { height:38px; min-width:38px; padding:0 9px; display:flex; align-items:center; justify-content:center; border-radius:10px; color:#9CA3AF; border:none; background:transparent; transition:all .2s cubic-bezier(.4,0,.2,1); cursor:pointer; position:relative; }
+        .nv-toolbtn { height:32px; min-width:31px; padding:0 6px; display:flex; align-items:center; justify-content:center; border-radius:10px; color:#9CA3AF; border:none; background:transparent; transition:all .2s cubic-bezier(.4,0,.2,1); cursor:pointer; position:relative; }
         .nv-toolbtn:hover { background:#F3F4F6; color:#374151; transform:translateY(-1px); }
         .nv-toolbtn.active { background:linear-gradient(135deg,#F5A623,#E09000); color:#fff; box-shadow:0 3px 12px rgba(245,166,35,0.35); transform:translateY(-1px); }
         .nv-toolbtn:active { transform:translateY(0) scale(0.95); }
@@ -2306,43 +2477,17 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
               </div>
             ) : (
             <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
-              {/* Title (H1) — fixed, does not scroll */}
-              <div className="shrink-0 pb-3" style={{ background: "#F3F4F6" }}>
+              {/* Title (H1) + permalink in one compact card — fixed, does not scroll */}
+              <div className="shrink-0 mb-2 bg-white border border-[#E5E7EB] rounded-2xl shadow-sm px-4 pt-2.5 pb-2 focus-within:border-[#1B1B1B]">
                 <input
                   value={meta.title}
                   onChange={(e) => setMeta((p) => ({ ...p, slug: (p.slug || ""), title: e.target.value }))}
-                  id="cms-title" placeholder="Add title" style={{ fontSize: "24px", fontWeight: 900, letterSpacing: "-0.03em", padding: "18px 22px", borderRadius: "16px", border: "1.5px solid #E5E7EB", background: "#fff", color: "#0a0a0a", transition: "all 0.25s", boxShadow: "0 1px 3px rgba(0,0,0,0.04)" }}
-                  className="w-full bg-white border border-[#E5E7EB] rounded-2xl px-5 py-4 text-[1.7em] font-extrabold text-[#111827] placeholder:text-[#aab0a8] placeholder:font-semibold focus:outline-none focus:border-[#1B1B1B] focus:shadow-[0_0_0_3px_rgba(26,97,79,.12)] shadow-sm"
+                  id="cms-title" placeholder="Add title"
+                  className="w-full bg-transparent border-0 p-0 text-[21px] font-black tracking-[-0.02em] text-[#0a0a0a] placeholder:text-[#aab0a8] placeholder:font-semibold focus:outline-none"
                 />
-              </div>
-              {/* Section tabs — one part of the post on screen at a time, so nothing needs a long scroll */}
-              <div className="shrink-0 flex items-center gap-1 mb-3 p-1 rounded-xl bg-white border border-[#E5E7EB] overflow-x-auto" role="tablist" aria-label="Post sections">
-                {[
-                  ["write", "Content", null],
-                  ["image", "Featured image", !!meta.heroImage],
-                  ["seo", "SEO & settings", !!(meta.metaTitle && meta.description)],
-                  ["publish", "Publish", readyDone === ready.length],
-                ].map(([id, label, done]) => (
-                  <button key={id} type="button" role="tab" aria-selected={leftTab === id} onClick={() => setLeftTab(id)}
-                    className="flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-bold px-3.5 py-2 rounded-lg transition-colors"
-                    style={leftTab === id ? { background: "#111", color: "#fff" } : { background: "transparent", color: "#4B5563" }}>
-                    {label}
-                    {done !== null && <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: done ? "#10B981" : "#F59E0B" }} />}
-                  </button>
-                ))}
-              </div>
-              {/* Section body. Content: the editor fills the height and scrolls inside itself. Other sections scroll here. */}
-              <div className={leftTab === "write" ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "flex-1 min-h-0 overflow-y-auto"}>
-              <div className="flex-1 min-h-0 flex-col" style={{ display: leftTab === "write" ? "flex" : "none" }}>
-
-              {!canEdit && (
-                <div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF3C7] border border-[#F5A623]/40 text-[13px] text-[#9a6b00] font-semibold">
-                  <ViewIcon size={15}/> You have <strong>view-only</strong> access — contact an admin for edit permissions.
-                </div>
-              )}
               {/* Permalink / slug */}
-              <div className="shrink-0 flex items-center flex-wrap gap-2 text-[13px] text-[#6B7280]">
-                <span className="font-semibold">Permalink:</span>
+              <div className="mt-1 flex items-center flex-wrap gap-1.5 text-[12px] text-[#6B7280]">
+                <span className="font-semibold">Link:</span>
                 <span className="text-[#1B1B1B]">{SITE_BASE}</span>
                 {slugEditing ? (
                   <div className="flex items-center gap-1">
@@ -2358,7 +2503,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                   </div>
                 ) : (
                   <div className="flex items-center gap-1.5">
-                    <span className="px-2 py-1 rounded bg-[#F9FAFB] text-[#111827] font-mono text-[12px] border border-[#D1D5DB]">{meta.slug || "post-slug"}</span>
+                    <span className="px-1.5 py-0.5 rounded bg-[#F9FAFB] text-[#111827] font-mono text-[11.5px] border border-[#E5E7EB] max-w-[420px] truncate">{meta.slug || "post-slug"}</span>
                     <button id="cms-slug" onClick={() => setSlugEditing(true)} title="Edit slug" className="w-6 h-6 rounded flex items-center justify-center text-[#6B7280] hover:text-[#1B1B1B] hover:bg-[#F3F4F6] transition-colors border border-[#D1D5DB]">
                       <Edit3 size={11} />
                     </button>
@@ -2366,19 +2511,41 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                 )}
               </div>
 
-              {/* Add Media */}
-              {canEdit && (
-              <div className="shrink-0 mt-2.5 flex items-center gap-2">
-                <button onClick={onImageClick} className="wp-secondary flex items-center gap-1.5">
-                  {imageUploading ? <Loader size={13} className="animate-spin" /> : <ImageIcon size={13} />} Add Media
+              </div>
+              {/* Section tabs — one part of the post on screen at a time, so nothing needs a long scroll */}
+              <div className="shrink-0 flex items-center gap-1 mb-2 p-1 rounded-xl bg-white border border-[#E5E7EB] overflow-x-auto" role="tablist" aria-label="Post sections">
+                {[
+                  ["write", "Content", null],
+                  ["image", "Featured image", !!meta.heroImage],
+                  ["seo", "SEO & settings", !!(meta.metaTitle && meta.description)],
+                  ["publish", "Publish", readyDone === ready.length],
+                ].map(([id, label, done]) => (
+                  <button key={id} type="button" role="tab" aria-selected={leftTab === id} onClick={() => setLeftTab(id)}
+                    className="flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-bold px-3 py-1.5 rounded-lg transition-colors"
+                    style={leftTab === id ? { background: "#111", color: "#fff" } : { background: "transparent", color: "#4B5563" }}>
+                    {label}
+                    {done !== null && <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: done ? "#10B981" : "#F59E0B" }} />}
+                  </button>
+                ))}
+                <button type="button" onClick={() => setShowPreview((v) => !v)} aria-pressed={showPreview}
+                  title={showPreview ? "Hide the live preview to give the editor the full width" : "Show the live preview beside the editor"}
+                  className="hidden lg:flex ml-auto items-center gap-1.5 whitespace-nowrap text-[12px] font-bold px-3 py-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6]">
+                  {showPreview ? <EyeOff size={13} /> : <Eye size={13} />} {showPreview ? "Hide preview" : "Show preview"}
                 </button>
-                <span className="text-[11px] text-[#646970]">Insert an image at your cursor. Click any image in the post to edit its size, alignment and details.</span>
-              </div>)}
+              </div>
+              {/* Section body. Content: the editor fills the height and scrolls inside itself. Other sections scroll here. */}
+              <div className={leftTab === "write" ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "flex-1 min-h-0 overflow-y-auto"}>
+              <div className="flex-1 min-h-0 flex-col" style={{ display: leftTab === "write" ? "flex" : "none" }}>
 
+              {!canEdit && (
+                <div className="mb-4 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FEF3C7] border border-[#F5A623]/40 text-[13px] text-[#9a6b00] font-semibold">
+                  <ViewIcon size={15}/> You have <strong>view-only</strong> access — contact an admin for edit permissions.
+                </div>
+              )}
               {/* Editor box */}
-              <div className="mt-2.5 flex-1 min-h-0 relative bg-white border border-[#E5E7EB] rounded-2xl shadow-sm flex flex-col overflow-hidden">
+              <div className="flex-1 min-h-0 relative bg-white border border-[#E5E7EB] rounded-2xl shadow-sm flex flex-col">
                 {/* Toolbar — sticks to the top of the page scroll while you scroll the content below */}
-                {canEdit && <div className="shrink-0 z-10 border-b border-[#E5E7EB] rounded-t-2xl overflow-hidden">
+                {canEdit && <div className="shrink-0 z-10 border-b border-[#E5E7EB] rounded-t-2xl">
                   <Toolbar
                     exec={exec}
                     onLink={onLink} onUnlink={onUnlink} onImage={onImageClick} onVideo={openVideo} onTable={openTablePicker} onFaq={insertFaq}
@@ -2386,8 +2553,23 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
                     color={color} setColor={setColor}
                     imageUploading={imageUploading}
                     activeFormats={activeFormats}
+                    onAddBlock={insertBlock}
                   />
-                  <BlockAdder onAdd={insertBlock} />
+                  {tableCell && tableCell.isConnected && (
+                    <div role="toolbar" aria-label="Table tools" className="flex items-center flex-wrap gap-1 px-2.5 py-1.5 bg-[#EAF7F0] border-t border-[#CDEBDB]">
+                      <span className="text-[10.5px] font-black uppercase tracking-wider text-[#047857] mr-1"><Table size={12} className="inline -mt-0.5 mr-1" />Table</span>
+                      {[
+                        ["rowBelow", "+ Row", "Add a row below this one"], ["colRight", "+ Column", "Add a column to the right"],
+                        ["delRow", "− Row", "Delete this row"], ["delCol", "− Column", "Delete this column"],
+                        ["header", "Header row", "Make this row the table's header"], ["tidy", "Fix alignment", "Straighten uneven rows and merged cells"], ["delete", "Delete table", "Remove the whole table"],
+                      ].map(([op, label, tip]) => (
+                        <button key={op} type="button" title={tip} onMouseDown={(e) => e.preventDefault()} onClick={() => tableOp(op)}
+                          className={`text-[11.5px] font-bold px-2 py-1 rounded-md border bg-white hover:bg-[#F9FAFB] ${op === "delete" || op.startsWith("del") ? "text-[#B91C1C] border-[#FECACA]" : "text-[#065F46] border-[#A7F3D0]"}`}>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>}
                 {/* Body — grows with content; scrolls with the outer page, not on its own */}
                 
@@ -2461,10 +2643,10 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
 
               <div
                   ref={bodyRef} id="cms-body"
-                  className="wp-editor flex-1 min-h-0 overflow-y-auto text-[15px]"
+                  className="wp-editor flex-1 min-h-0 overflow-y-auto text-[15px] rounded-b-2xl"
                   contentEditable={canEdit}
                   suppressContentEditableWarning
-                  data-placeholder="Start writing your post…" style={{ padding: "28px 32px", fontSize: "15.5px", lineHeight: 1.85, color: "#374151", outline: "none" }}
+                  data-placeholder="Start writing your post…" style={{ padding: "20px 28px", fontSize: "15.5px", lineHeight: 1.85, color: "#374151", outline: "none" }}
                   onFocus={onEditorFocus}
                   onClick={onEditorClick}
                   onKeyDown={onEditorKeyDown}
@@ -2830,7 +3012,7 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
             )}
 
             {/* LIVE PREVIEW PANE */}
-            {activeNav === "blog" && (
+            {activeNav === "blog" && showPreview && (
               <div className="hidden lg:flex flex-col shrink-0 h-full min-h-0" style={{ width: "46%", maxWidth: 800 }}>
                 <BlogLivePreview meta={meta} sections={liveSections} onPlayVideo={(url) => setImageVideoPopup({ videoUrl: url })} />
               </div>
@@ -4765,7 +4947,7 @@ function PageEditor({ onBack }) {
               const done = items.filter((i) => i.status === "ok").length;
               const all = done === items.length;
               return (
-                <button type="button" onClick={() => document.getElementById("svc-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                <button type="button" onClick={() => { window.dispatchEvent(new Event("svc-open-checklist")); document.getElementById("svc-checklist")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                   title="Open the checklist" className="hidden sm:flex items-center gap-1.5 text-[12px] font-bold px-3 py-2 rounded-xl border transition-colors"
                   style={all ? { background: "#ECFDF5", color: "#059669", borderColor: "#A7F3D0" } : { background: "#FFFBEB", color: "#92400E", borderColor: "#FDE68A" }}>
                   {all ? <CheckCircle size={13} /> : <AlertCircle size={13} />} {done}/{items.length} ready
@@ -4833,12 +5015,12 @@ function PageEditor({ onBack }) {
           ) : (
             <div className="space-y-4">
               {/* Page info header */}
-              <div style={{ background: "linear-gradient(135deg,#18181B,#09090B)", borderRadius: 16, padding: "14px 20px", marginBottom: 4, display: "flex", alignItems: "center", gap: 14, position: "relative", overflow: "hidden" }}>
+              <div style={{ background: "linear-gradient(135deg,#18181B,#09090B)", borderRadius: 12, padding: "7px 14px", marginBottom: -4, display: "flex", alignItems: "center", gap: 10, position: "relative", overflow: "hidden" }}>
                 <div style={{ position: "absolute", inset: 0, background: "radial-gradient(circle at 90% 50%, rgba(245,166,35,0.06) 0%, transparent 50%)" }} />
-                <div style={{ width: 40, height: 40, borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: "rgba(255,255,255,0.08)", flexShrink: 0, position: "relative" }}><EmojiIcon glyph={PAGE_DEFS.find((p) => p.id === activePage)?.icon || pages[activePage]?._icon || "📄"} size={20} color="#F5A623" /></div>
-                <div style={{ position: "relative" }}>
-                  <h3 style={{ fontSize: 17, fontWeight: 900, color: "#fff", letterSpacing: "-0.02em", margin: 0 }}>{PAGE_DEFS.find((p) => p.id === activePage)?.label || pages[activePage]?._label || activePage} Page</h3>
-                  <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 3, fontWeight: 500 }}>
+                <div style={{ width: 28, height: 28, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: "rgba(255,255,255,0.08)", flexShrink: 0, position: "relative" }}><EmojiIcon glyph={PAGE_DEFS.find((p) => p.id === activePage)?.icon || pages[activePage]?._icon || "📄"} size={15} color="#F5A623" /></div>
+                <div style={{ position: "relative", display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", minWidth: 0 }}>
+                  <h3 style={{ fontSize: 14, fontWeight: 900, color: "#fff", letterSpacing: "-0.01em", margin: 0 }}>{PAGE_DEFS.find((p) => p.id === activePage)?.label || pages[activePage]?._label || activePage} Page</h3>
+                  <p style={{ fontSize: 11.5, color: "rgba(255,255,255,0.45)", margin: 0, fontWeight: 500 }}>
                     {isTemplatePage(pages[activePage]) ? "Standard service page" : <>{currentSections.length} section{currentSections.length !== 1 ? "s" : ""} · reorder with arrows</>}
                     {(pages[activePage]?._service || pages[activePage]?._custom) && <> · <span style={{ color: "#F5A623" }}>Live at {livePageUrl}</span></>}
                   </p>

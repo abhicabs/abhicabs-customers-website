@@ -231,6 +231,10 @@ export default function ArticleBody({ sections, onPlayVideo = () => {} }) {
       
                         // Table
                         if (s.type === "table") {
+                          // Every row gets the same number of cells, so the grid always lines up.
+                          const w = Math.max((s.headers || []).length, ...(s.rows || []).map((r) => r.length), 1);
+                          const padRow = (r) => Array.from({ length: w }, (_, k) => (r && r[k]) || "");
+                          s = { ...s, headers: (s.headers || []).length ? padRow(s.headers) : [], rows: (s.rows || []).map(padRow) };
                           return (
                             <div key={i} className="overflow-x-auto rounded-xl border border-[#1B1B1B]">
                               <table className="w-full text-[13px] sm:text-[14px] text-slate-600 leading-relaxed border-collapse">

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 /**
  * "Ready to publish?" checklist for the blog editor. Guidance only — it never blocks publishing,
@@ -24,11 +24,17 @@ export function buildChecklist(meta, wordCount) {
 const ICON = { ok: ["#059669", "✓"], warn: ["#D97706", "!"], todo: ["#9CA3AF", "○"] };
 
 /** Generic "Ready to publish?" panel: items = [{ id, label, status, hint }], onFix(id) jumps to the field. */
-export function ChecklistPanel({ items, onFix, title = "Ready to publish?", className = "mb-3", collapsible = false, columns = 1 }) {
+export function ChecklistPanel({ items, onFix, title = "Ready to publish?", className = "mb-3", collapsible = false, columns = 1, defaultOpen, openEvent }) {
   const done = items.filter((i) => i.status === "ok").length;
   const all = done === items.length;
-  // Collapsible panels start closed once everything is done, so a finished checklist takes one line.
-  const [open, setOpen] = useState(!(collapsible && all));
+  // Collapsible panels start closed once everything is done (or when asked), so the checklist takes one line.
+  const [open, setOpen] = useState(defaultOpen !== undefined ? defaultOpen : !(collapsible && all));
+  useEffect(() => {
+    if (!openEvent) return undefined;
+    const h = () => setOpen(true);
+    window.addEventListener(openEvent, h);
+    return () => window.removeEventListener(openEvent, h);
+  }, [openEvent]);
   const Head = collapsible ? "button" : "div";
   return (
     <div className={`${className} rounded-lg border border-[#E5E7EB] bg-[#FAFAFA]`}>
