@@ -1829,7 +1829,8 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
     if (!meta.title) { alert("Add a title before publishing."); return; }
     const html = bodyRef.current ? bodyRef.current.innerHTML : "";
     if (!htmlToSections(html).length) { alert("Add some content before publishing."); return; }
-    if (!hasPreviewedBlog) { alert("Please preview the blog before publishing. Click the Preview button first."); return; }
+    // No separate "preview first" step: the live preview is always shown beside the editor,
+    // and publishing still asks for confirmation.
     setShowPublishConfirm(true);
   };
 
@@ -2365,6 +2366,31 @@ function BlogEditor({ editingBlog, onBack, initialNav = "blog" }) {
           </div>
         );
       })()}
+
+      {/* Publish confirmation — opened by both Publish buttons */}
+      {showPublishConfirm && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4" onClick={() => setShowPublishConfirm(false)}>
+          <div role="dialog" aria-label={isEditMode ? "Update this post?" : "Publish this post?"} className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-2 text-[17px] font-black text-[#111827]"><Send size={17} /> {isEditMode ? "Update this post?" : "Publish this post?"}</div>
+            <p className="mt-2 text-[13.5px] font-bold text-[#111827] leading-snug">{meta.title}</p>
+            <p className="mt-1 text-[12px] text-[#6B7280] break-all">{SITE_BASE}{meta.slug || slugify(meta.title)}</p>
+            {readyDone < ready.length ? (
+              <div className="mt-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-3 py-2 text-[12.5px] text-[#92400E]">
+                <b>{ready.length - readyDone} item{ready.length - readyDone === 1 ? "" : "s"} still open</b> in the checklist:{" "}
+                {ready.filter((i) => i.status !== "ok").map((i) => i.label).join(", ")}. You can publish anyway, or fix them first.
+              </div>
+            ) : (
+              <div className="mt-3 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-[12.5px] text-[#065F46] font-semibold">Everything in the checklist is done.</div>
+            )}
+            <p className="mt-3 text-[12px] text-[#6B7280]">{isEditMode ? "The live post will be replaced with this version." : "The post goes live on the website."} The site rebuilds in a few minutes.</p>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              {readyDone < ready.length && <button type="button" onClick={() => { setShowPublishConfirm(false); setLeftTab("publish"); }} className="wp-secondary mr-auto">See checklist</button>}
+              <button type="button" onClick={() => setShowPublishConfirm(false)} className="wp-secondary">Cancel</button>
+              <button type="button" autoFocus onClick={() => { setLeftTab("publish"); publishBlog(); }} className="wp-primary flex items-center gap-1.5"><Send size={13} /> {isEditMode ? "Update now" : "Publish now"}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Image details — a side panel that opens right away for a new or clicked image (no scrolling to find it) */}
       {pendingImageUrl && activeNav === "blog" && (
