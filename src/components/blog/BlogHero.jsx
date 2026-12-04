@@ -47,7 +47,7 @@ export default function BlogHero({ query, onQuery, onClear, onExplore, blogs = [
 
         {stack.length === 0 && (
           <div className="hidden lg:flex justify-center" aria-hidden>
-            <div className="group/stack relative w-[300px] h-[360px]">
+            <div className="group/stack relative w-[340px] h-[246px]">
               {BLOG_TOPICS.slice(0, 3).map((t, i) => (
                 <div key={t.key}
                   className={`absolute inset-0 bg-white p-3 pb-14 rounded-[6px] shadow-[0_24px_50px_-24px_rgba(0,0,0,.55)] transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none hover:!z-20 ${TILT[i]} ${FAN[i]}`}
@@ -64,7 +64,7 @@ export default function BlogHero({ query, onQuery, onClear, onExplore, blogs = [
 
         {stack.length > 0 && (
           <div className="hidden lg:flex justify-center">
-            <div className="group/stack relative w-[300px] h-[360px]">
+            <div className="group/stack relative w-[340px] h-[246px]">
               {stack.map((b, i) => (
                 <a key={b.slug} href={blogUrl(b)} aria-label={titleOf(b)}
                   className={`absolute inset-0 bg-white p-3 pb-14 rounded-[6px] shadow-[0_24px_50px_-24px_rgba(0,0,0,.55)] transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none hover:!z-20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text ${TILT[i]} ${FAN[i]}`}
