@@ -26,6 +26,7 @@ import { fmtINR } from "../../src/data/mockData";
 import { API_BASE_URL, USE_MOCK } from "../../src/api/config";
 import { getAccessToken } from "../../src/api/tokens";
 import StateBlock from "../../src/components/StateBlock";
+import BookingSignInPrompt from "../../src/components/BookingSignInPrompt";
 import Button from "../../src/components/ui/Button";
 import Card from "../../src/components/ui/Card";
 import { IconPin, IconCheck } from "../../src/components/Icons";
@@ -331,6 +332,17 @@ export default function Page() {
   }
 
   if (!realBooking && !localBooking) {
+    // A tracking link for a booking this visitor can't see (usually a guest
+    // whose 15-minute session ended): ask them to sign in with their mobile.
+    if (bookingId) {
+      return (
+        <section className="py-11">
+          <div className="max-w-[520px] mx-auto px-6">
+            <BookingSignInPrompt fallbackHref="/my-booking" fallbackLabel="My Bookings" />
+          </div>
+        </section>
+      );
+    }
     return (
       <section className="py-11">
         <div className="max-w-[520px] mx-auto px-6">

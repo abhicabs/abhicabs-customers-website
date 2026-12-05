@@ -12,7 +12,7 @@ import Button from "../../src/components/ui/Button";
 import BackLink, { recordNavStep } from "../../src/components/BackLink";
 import { IconPin } from "../../src/components/Icons";
 import { isAuthenticated } from "../../src/api/tokens";
-import { openLogin, AUTH_CHANGED } from "../../src/lib/authEvents";
+import { openLogin, AUTH_CHANGED, rememberReturnTo } from "../../src/lib/authEvents";
 
 // Same real-backend status -> display-bucket mapping the Booking Details page
 // uses, so both screens agree on what "Upcoming"/"Ongoing"/etc. mean.
@@ -239,7 +239,12 @@ export default function Page() {
           icon={<IconPin className="w-6.5 h-6.5" />}
           title="Sign in to see your bookings"
           description="Your booking history is tied to your account. Sign in with your mobile number to view and manage your trips."
-          action={<Button onClick={() => openLogin()}>Sign In</Button>}
+          action={
+            // The full sign-in page (mobile number + SMS code), then straight
+            // back here. openLogin() opened the "Need Help?" call box, which
+            // has no way to sign in.
+            <Button href="/login" onClick={() => rememberReturnTo("/my-booking")}>Sign in with mobile number</Button>
+          }
         />
       ) : status === "loading" ? (
         <StateBlock icon={<Spinner />} title="Loading your bookings…" description="Fetching your trips." />

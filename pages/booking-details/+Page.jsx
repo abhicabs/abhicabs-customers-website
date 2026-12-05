@@ -6,6 +6,7 @@ import { fmtINR } from "../../src/data/mockData";
 import useVehicleLookup from "../../src/hooks/useVehicleLookup";
 import useBookingLookup from "../../src/hooks/useBookingLookup";
 import StateBlock from "../../src/components/StateBlock";
+import BookingSignInPrompt from "../../src/components/BookingSignInPrompt";
 import Button from "../../src/components/ui/Button";
 import BookingDocuments from "../../src/components/BookingDocuments";
 import {
@@ -59,11 +60,7 @@ export default function Page() {
     return (
       <section style={{ padding: "56px 0" }}>
         <div style={{ maxWidth: 520, margin: "0 auto", padding: "0 22px" }}>
-          <StateBlock tone="empty" icon={<IconPin className="w-6.5 h-6.5" />}
-            title="Booking not found"
-            description="We couldn't find that booking. It may have been cancelled, or the link may be incorrect."
-            action={<Button href="/my-booking">Back to My Bookings</Button>}
-          />
+          <BookingSignInPrompt fallbackHref="/my-booking" fallbackLabel="My Bookings" />
         </div>
       </section>
     );
