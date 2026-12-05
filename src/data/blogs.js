@@ -116,6 +116,20 @@ export const BLOGS = [
         "fontWeight": "font-bold"
       },
       {
+        "type": "image",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796468434/hkbgvyfidqe9rtg8yssw.webp",
+        "alt": "Beautiful Mysore Palace in Karnataka, a popular winter family getaway near Bangalore.",
+        "title": "",
+        "caption": "",
+        "videoUrl": "",
+        "alignment": "center",
+        "imgWidth": "100%",
+        "imgHeight": "",
+        "filename": "Mysore Palace Winter Family Getaway.png",
+        "fileFormat": "PNG",
+        "fileSize": "2553.1 KB"
+      },
+      {
         "type": "p",
         "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Approximate distance from Bangalore:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> 145 km</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"><br></span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Recommended trip:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> One or two days</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"><br></span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Best for:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> Families, heritage lovers and sightseeing</span>",
         "fontWeight": "font-normal"
@@ -367,32 +381,7 @@ export const BLOGS = [
       },
       {
         "type": "p",
-        "text": "Approximate distance from Bangalore:",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "130–150 km",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Recommended trip:",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "One day",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Best for:",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Families, couples and nature lovers",
+        "text": "Approximate distance from Bangalore:<span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\"> 130–150 km\n</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-weight: 700; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Recommended trip:</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\"> One day\n</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-weight: 700; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Best for:</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\"> Families, couples and nature lovers</span>",
         "fontWeight": "font-normal"
       },
       {
@@ -440,7 +429,7 @@ export const BLOGS = [
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796456790/urgb41vg8enis7zggbqw.webp",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796468387/hk2v0jgio8pcqlx9umdm.webp",
         "alt": "Rocky hills and scenic green countryside in Ramanagara, a popular weekend getaway near Bangalore, Karnataka.",
         "title": "",
         "caption": "",
@@ -450,31 +439,11 @@ export const BLOGS = [
         "imgHeight": "",
         "filename": "Ramanagara – Rocky Hills & Scenic Countryside.png",
         "fileFormat": "PNG",
-        "fileSize": "2621.3 KB"
+        "fileSize": "2799.6 KB"
       },
       {
         "type": "p",
-        "text": "<span style=\"font-weight: 700; font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\">Approximate distance from Bangalore:</span><span style=\"font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\"> 50–60 km \n</span>",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Recommended trip:",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Half-day or one-day trip",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Best for:",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Friends, families and outdoor enthusiasts",
+        "text": "<span style=\"font-size: 11pt; font-family: Arial, sans-serif; color: rgb(0, 0, 0); background-color: transparent; font-style: normal; font-variant: normal; text-decoration: none; vertical-align: baseline; white-space: pre-wrap;\"><span style=\"font-weight: 700; font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\">Approximate distance from Bangalore:</span><span style=\"font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\"> 50–60 km \n</span></span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-weight: 700; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Recommended trip:</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\"> Half-day or one-day trip\n</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-weight: 700; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Best for:</span><span style=\"font-family: Arial, sans-serif; background-color: transparent; font-size: 11pt; color: rgb(0, 0, 0); font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\"> Friends, families and outdoor enthusiasts</span>",
         "fontWeight": "font-normal"
       },
       {
