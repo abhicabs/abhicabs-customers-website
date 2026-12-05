@@ -491,8 +491,13 @@ export const BLOGS = [
         "fontWeight": "font-bold"
       },
       {
+        "type": "p",
+        "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Approximate distance from Bangalore:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> 50–60 km </span>",
+        "fontWeight": "font-normal"
+      },
+      {
         "type": "image",
-        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796367069/zrtjgycd5l7vrwnljhds.webp",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796471966/noiz5c9y3omzjfvffcxh.webp",
         "alt": "Majestic rocky hills and lush green landscapes of Savandurga, a scenic nature and trekking destination near Bangalore, Karnataka.",
         "title": "",
         "caption": "",
@@ -500,13 +505,28 @@ export const BLOGS = [
         "alignment": "center",
         "imgWidth": "100%",
         "imgHeight": "",
-        "filename": "Savandurga – A Nature Escape Near Bangalore.png",
+        "filename": "Savandurga – A Nature Escape Near Bangalore (2).png",
         "fileFormat": "PNG",
-        "fileSize": "2608.9 KB"
+        "fileSize": "2699.5 KB"
       },
       {
         "type": "p",
-        "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Approximate distance from Bangalore:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> 50–60 km</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"><br></span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Recommended trip:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> Half-day or one-day trip</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"><br></span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Best for:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> Nature lovers, outdoor enthusiasts and photographers</span>",
+        "text": "Recommended trip:",
+        "fontWeight": "font-normal"
+      },
+      {
+        "type": "p",
+        "text": "Half-day or one-day trip",
+        "fontWeight": "font-normal"
+      },
+      {
+        "type": "p",
+        "text": "Best for:",
+        "fontWeight": "font-normal"
+      },
+      {
+        "type": "p",
+        "text": "Nature lovers, outdoor enthusiasts and photographers",
         "fontWeight": "font-normal"
       },
       {
