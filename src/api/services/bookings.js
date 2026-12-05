@@ -238,6 +238,25 @@ export async function getInvoiceHtml(bookingId) {
   return api.get(`/bookings/${bookingId}/invoice/html`);
 }
 
+/**
+ * The booking confirmation ("ticket") as HTML. Exists from the moment the
+ * booking does. Backend: GET /bookings/:id/confirmation/html → { html, fileName, bookingNumber }
+ */
+export async function getTicketHtml(bookingId) {
+  if (USE_MOCK) return null;
+  return api.get(`/bookings/${bookingId}/confirmation/html`);
+}
+
+/**
+ * The payment receipt as HTML, built from the payments the gateway confirmed.
+ * 404 NO_PAYMENT until a payment has been captured.
+ * Backend: GET /bookings/:id/receipt/html → { html, fileName, receiptNumber }
+ */
+export async function getReceiptHtml(bookingId) {
+  if (USE_MOCK) return null;
+  return api.get(`/bookings/${bookingId}/receipt/html`);
+}
+
 export async function listMyBookings(params = {}) {
   if (USE_MOCK) return { items: [], pagination: { total: 0, page: 1, limit: 10, totalPages: 0 } };
   // Backend list returns paginated({ items, pagination }) shape directly in data

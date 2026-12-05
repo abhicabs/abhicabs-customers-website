@@ -7,7 +7,7 @@ import useVehicleLookup from "../../src/hooks/useVehicleLookup";
 import useBookingLookup from "../../src/hooks/useBookingLookup";
 import StateBlock from "../../src/components/StateBlock";
 import Button from "../../src/components/ui/Button";
-import BookingInvoiceModal from "../../src/components/BookingInvoiceModal";
+import BookingDocuments from "../../src/components/BookingDocuments";
 import {
   IconPin, IconMapPin, IconCar, IconClock, IconUsers, IconReceipt,
   IconNavigation, IconCheckCircle, IconXCircle,
@@ -50,7 +50,6 @@ export default function Page() {
   const pageContext = usePageContext();
   const bookingId = pageContext.urlParsed?.search?.b || null;
   const { booking, loading } = useBookingLookup(bookingId);
-  const [showInvoice, setShowInvoice] = React.useState(false);
 
   if (loading) {
     return <p style={{ textAlign: "center", padding: "64px 0", color: "#666" }}>Loading booking…</p>;
@@ -82,7 +81,7 @@ export default function Page() {
       </a>
 
       <div style={{ background: "#fff", border: "1px solid #EFEFEF", borderRadius: 20, overflow: "hidden" }}>
-        <div style={{ aspectRatio: "16/9", overflow: "hidden", background: "#F7F7F7", position: "relative" }}>
+        <div style={{ overflow: "hidden", background: "#fff", position: "relative" }}>
           <VehicleHero booking={booking} lookupVehicle={lookupVehicle} />
         </div>
         <div style={{ padding: "clamp(18px,4vw,26px)" }}>
@@ -99,7 +98,7 @@ export default function Page() {
           <p style={{ fontSize: 13, color: "#666", margin: "0 0 22px", paddingLeft: 28 }}>Booking {booking.bookingId}</p>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "18px 16px", fontSize: 13.5, paddingBottom: 18, borderBottom: "1px dashed #EFEFEF" }}>
-            <DetailCell icon={<IconCar className="w-4 h-4" />} label="Vehicle" value={booking.vehicle || "—"} />
+            <DetailCell icon={<IconCar className="w-4 h-4" />} label="Vehicle" value={lookupVehicle(booking.vehicleClass || booking.vehicleId)?.name || booking.vehicle || "—"} />
             <DetailCell icon={<IconClock className="w-4 h-4" />} label="Date & Time" value={formatDateTime(booking.date, booking.time)} />
             <DetailCell icon={<IconUsers className="w-4 h-4" />} label="Passengers" value={booking.passengerCount || "—"} />
           </div>
@@ -112,21 +111,9 @@ export default function Page() {
             <span style={{ fontFamily: "'Montserrat',sans-serif", fontWeight: 700, fontSize: 24 }}>{fmtINR(booking.fare)}</span>
           </div>
 
-          <button
-            onClick={() => setShowInvoice(true)}
-            className="hover:!bg-[#F7F7F7]"
-            style={{ width: "100%", marginTop: 18, padding: 13, borderRadius: 12, border: "1.5px solid #111", background: "#fff", color: "#111", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
-          >
-            {(booking.gstInvoice || booking.customerType === "corporate" || String(booking.gstNumber || "").trim())
-              ? "View / Download GST Invoice"
-              : "View / Download Receipt"}
-          </button>
+          <BookingDocuments booking={booking} />
         </div>
       </div>
-
-      {showInvoice && (
-        <BookingInvoiceModal booking={booking} onClose={() => setShowInvoice(false)} />
-      )}
     </main>
   );
 }

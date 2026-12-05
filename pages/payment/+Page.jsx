@@ -21,7 +21,7 @@ import { createBooking } from "../../src/store/slices/bookingSlice";
 import { selectCheckoutDetails, clearCheckoutDetails } from "../../src/store/slices/checkoutSlice";
 import { bookingsApi, paymentsApi } from "../../src/api";
 import { USE_MOCK } from "../../src/api/config";
-import { fmtINR, rid, shortAddress } from "../../src/data/mockData";
+import { fmtINR, shortAddress } from "../../src/data/mockData";
 import useSelectedVehicle from "../../src/hooks/useSelectedVehicle";
 import { buildFareLines, splitPayment } from "../../src/lib/fareLines";
 import BackLink, { recordNavStep } from "../../src/components/BackLink";
@@ -553,7 +553,7 @@ export default function Page() {
             onClick={() => setShowInvoice(true)}
             style={{ width: "100%", marginTop: 16, padding: 12, borderRadius: 11, border: "1.5px solid #E5E5E5", background: "#fff", color: "#666", fontWeight: 600, fontSize: 13, cursor: "pointer" }}
           >
-            Preview Invoice
+            Preview Fare
           </button>
         </div>
       </div>
@@ -599,14 +599,16 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
   const isTaxInvoice = gstApplied;
   const hasCompany   = Boolean(String(details.companyName || "").trim());
   const hasGstin     = Boolean(String(details.gstNumber || "").trim());
-  const invoiceNumber = "INV-" + Date.now().toString().slice(-9);
-  const billedOn     = formatDate(new Date());
-  const bookingId    = rid("ABHI");
+  // A PREVIEW of the fare before payment — not an invoice. No invoice number or
+  // booking ID exists yet, so none is shown (the old preview printed made-up
+  // ones). The real ticket, payment receipt and tax invoice are downloaded from
+  // the confirmation page once they exist.
+  const previewDate  = formatDate(new Date());
   const invoiceRef   = useRef(null);
 
   function printInvoice() {
     const w = window.open("", "_blank");
-    w.document.write(`<html><head><title>Invoice</title>
+    w.document.write(`<html><head><title>Fare Preview</title>
       <style>
         body { font-family: Montserrat, Arial, sans-serif; font-size: 12px; color: #111; margin: 0; padding: 20px; }
         table { width: 100%; border-collapse: collapse; }
@@ -626,7 +628,7 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
     <div className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto">
       <div className="bg-white rounded-[20px] w-full max-w-[720px] my-6 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#EFEFEF]">
-          <h2 className="text-[17px] font-bold">{isTaxInvoice ? "TAX INVOICE" : "NON-TAX INVOICE"} — Preview</h2>
+          <h2 className="text-[17px] font-bold">Fare Preview</h2>
           <div className="flex gap-2">
             <button onClick={printInvoice} className="text-[13px] font-semibold border border-primary text-primary px-3.5 py-1.5 rounded-lg">
               Print / Download
@@ -646,14 +648,13 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
               <div className="text-[11px] text-white/70 font-semibold">CAR RENTALS</div>
             </div>
             <div className="text-right text-[11px] text-white/80 leading-relaxed">
-              <div>#45, 2nd Floor, MG Road, Bangalore – 560 001</div>
-              <div>Karnataka, India</div>
+              <div>abhicabs24x7.com</div>
             </div>
           </div>
 
           <div className="text-center py-3 border-x border-gray-300">
             <span className="text-[15px] font-bold tracking-widest uppercase text-gray-700">
-              {isTaxInvoice ? "Tax Invoice" : "Non-Tax Invoice"}
+              Fare Preview — not an invoice
             </span>
           </div>
 
@@ -661,19 +662,19 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
             <tbody>
               <tr>
                 <td className="bg-gray-50 font-bold text-[11px] uppercase tracking-wide px-3 py-1.5 border-b border-gray-300" colSpan={2}>Customer Details</td>
-                <td className="bg-gray-50 font-bold text-[11px] uppercase tracking-wide px-3 py-1.5 border-b border-gray-300 border-l border-gray-300" colSpan={2}>Invoice Details</td>
+                <td className="bg-gray-50 font-bold text-[11px] uppercase tracking-wide px-3 py-1.5 border-b border-gray-300 border-l border-gray-300" colSpan={2}>Preview Details</td>
               </tr>
               <tr>
                 <td className="px-3 py-2 text-gray-500 w-[100px]">Name</td>
                 <td className="px-3 py-2 font-semibold">{details.fullName || "—"}</td>
-                <td className="px-3 py-2 text-gray-500 border-l border-gray-300 w-[100px]">Invoice #</td>
-                <td className="px-3 py-2 font-semibold font-mono">{invoiceNumber}</td>
+                <td className="px-3 py-2 text-gray-500 border-l border-gray-300 w-[100px]">Prepared On</td>
+                <td className="px-3 py-2 font-semibold">{previewDate}</td>
               </tr>
               <tr>
                 <td className="px-3 py-1.5 text-gray-500">{hasCompany ? "Company" : ""}</td>
                 <td className="px-3 py-1.5 font-semibold">{hasCompany ? details.companyName : ""}</td>
-                <td className="px-3 py-1.5 text-gray-500 border-l border-gray-300">Billed On</td>
-                <td className="px-3 py-1.5 font-semibold">{billedOn}</td>
+                <td className="px-3 py-1.5 text-gray-500 border-l border-gray-300">Invoice Type</td>
+                <td className="px-3 py-1.5 font-semibold">{isTaxInvoice ? "Tax invoice (after trip)" : "Receipt (after trip)"}</td>
               </tr>
               {hasGstin && (
                 <tr>
@@ -686,8 +687,8 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
               <tr>
                 <td className="px-3 py-1.5 text-gray-500">Email</td>
                 <td className="px-3 py-1.5">{details.email || "—"}</td>
-                <td className="px-3 py-1.5 text-gray-500 border-l border-gray-300">Booking ID</td>
-                <td className="px-3 py-1.5 font-semibold font-mono">{bookingId}</td>
+                <td className="px-3 py-1.5 text-gray-500 border-l border-gray-300">&nbsp;</td>
+                <td className="px-3 py-1.5">&nbsp;</td>
               </tr>
               <tr>
                 <td className="px-3 py-1.5 text-gray-500">Phone</td>
@@ -743,7 +744,7 @@ function InvoiceModal({ journey, vehicle, details, fareLines, tripTotal, cgst, s
           <div className="mt-4 border border-gray-300 rounded-[6px] p-3.5 text-[11px] text-gray-500 leading-relaxed">
             <p className="font-bold text-gray-700 mb-1">Terms &amp; Conditions</p>
             <p># Toll fees, airport charges, parking, and state taxes are charged extra.</p>
-            <p># Electronically generated — no signature required.</p>
+            <p># This is a preview of the fare before payment. Your booking ticket and payment receipt can be downloaded right after payment, and the invoice once the trip is completed.</p>
             <p># For queries: support@abhicabs.in</p>
           </div>
           </div>

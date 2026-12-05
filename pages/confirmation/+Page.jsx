@@ -10,7 +10,7 @@ import useBookingLookup from "../../src/hooks/useBookingLookup";
 import StateBlock from "../../src/components/StateBlock";
 import Button from "../../src/components/ui/Button";
 import { IconPin } from "../../src/components/Icons";
-import BookingInvoiceModal from "../../src/components/BookingInvoiceModal";
+import BookingDocuments from "../../src/components/BookingDocuments";
 
 // Rebuilt to match the reference exactly: car icon banner (not a checkmark),
 // "Booking Confirmed" title, and a 2-row/3-column detail grid (Route/Date &
@@ -29,9 +29,6 @@ export default function Page() {
   const bookingId = pageContext.urlParsed?.search?.b || null;
   const toast = useToast();
   const { booking, loading } = useBookingLookup(bookingId);
-  // Must stay ABOVE the early returns below — a hook called conditionally
-  // (after an early return) breaks the Rules of Hooks and crashes the page.
-  const [showInvoice, setShowInvoice] = React.useState(false);
 
   if (loading) {
     return <p style={{ textAlign: "center", padding: "64px 0", color: "#666" }}>Loading your booking…</p>;
@@ -61,6 +58,11 @@ export default function Page() {
     String(booking.gstNumber || "").trim()
   );
 
+  // The fleet entry for the booked car: its proper name ("Swift Dzire", not the
+  // stored key "swift-dzire") and seat count, which the booking record lacks.
+  const car = lookupVehicle(booking.vehicleClass || booking.vehicleId);
+  const seats = booking.vehicleSeats || car?.seats || null;
+
   return (
     <main className="page-main" style={{ maxWidth: 720, margin: "0 auto", padding: "40px 22px 70px" }}>
       <div style={{ textAlign: "center", marginBottom: 28 }}>
@@ -86,12 +88,12 @@ export default function Page() {
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #EFEFEF", borderRadius: 20, overflow: "hidden" }}>
-        <div style={{ aspectRatio: "16/9", overflow: "hidden", background: "#F7F7F7", position: "relative" }}>
+        <div style={{ overflow: "hidden", background: "#fff", position: "relative" }}>
           <VehicleHero booking={booking} lookupVehicle={lookupVehicle} />
         </div>
         <div style={{ padding: 26 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 18 }}>
-            <h2 style={{ fontWeight: 700, fontSize: 19, margin: 0 }}>{booking.vehicle}</h2>
+            <h2 style={{ fontWeight: 700, fontSize: 19, margin: 0 }}>{car?.name || booking.vehicle}</h2>
             <span style={{ fontSize: 12, fontWeight: 600, color: "#1a8a4a", background: "#e7f6ed", padding: "5px 12px", borderRadius: 9999 }}>
               {booking.paymentStatus}
             </span>
@@ -103,7 +105,7 @@ export default function Page() {
               title={`${booking.pickup} → ${booking.drop}`}
             />
             <DetailCell label="Date & Time" value={formatDateTime(booking.date, booking.time)} />
-            <DetailCell label="Seats · AC" value={booking.vehicleSeats ? `${booking.vehicleSeats} Seater · A/C` : "—"} />
+            <DetailCell label="Seats · AC" value={seats ? `${seats} Seater${car ? (car.ac ? " · A/C" : "") : " · A/C"}` : "—"} />
             <DetailCell label="Passengers" value={booking.passengerCount || "—"} />
             <DetailCell label="Driver" value="Assigned 2 hrs before pickup" />
             <DetailCell label="Total Paid" value={fmtINR(booking.amountPaid ?? 0)} />
@@ -123,13 +125,6 @@ export default function Page() {
             >
               View Booking
             </a>
-            <button
-              onClick={() => setShowInvoice(true)}
-              className="hover:!bg-[#F7F7F7]"
-              style={{ flex: "1 1 150px", padding: 14, borderRadius: 12, border: "1.5px solid #111", background: "#fff", color: "#111", fontWeight: 600, fontSize: 14, cursor: "pointer" }}
-            >
-              {isTaxInvoice ? "View / Download Invoice" : "View / Download Receipt"}
-            </button>
             <a
               href="/contact"
               style={{ flex: "1 1 150px", padding: 14, borderRadius: 12, border: "1.5px solid #E5E5E5", background: "#fff", color: "#111", fontWeight: 600, fontSize: 14, textAlign: "center" }}
@@ -137,6 +132,8 @@ export default function Page() {
               Contact Support
             </a>
           </div>
+
+          <BookingDocuments booking={booking} />
         </div>
       </div>
 
@@ -146,9 +143,6 @@ export default function Page() {
         </p>
       )}
 
-      {showInvoice && (
-        <BookingInvoiceModal booking={booking} onClose={() => setShowInvoice(false)} />
-      )}
     </main>
   );
 }

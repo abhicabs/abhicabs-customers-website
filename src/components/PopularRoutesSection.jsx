@@ -158,16 +158,13 @@ export default function PopularRoutesSection({ routes, onBook, id = "services" }
                             {r.badgeLabel || r.badge}
                           </span>
                         </div>
-                        <div style={{ padding: "18px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flex: 1 }}>
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontWeight: 700, fontSize: 16 }}>
+                        {/* Route name on top, button underneath: the name gets the card's full width,
+                            so long places (Visakhapatnam, Mahabaleshwar) never split mid-word. */}
+                        <div style={{ padding: "16px 20px 18px", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flex: 1 }}>
+                          <div style={{ minWidth: 0, width: "100%" }}>
+                            <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.35, overflowWrap: "normal", wordBreak: "normal" }}>
                               {r.from} → {r.href ? <a href={r.href} className="hover:text-[#B88A00] transition-colors">{r.to}</a> : r.to}
                             </div>
-                            {r.href && (
-                              <a href={r.href} className="block mt-1 text-[12.5px] font-semibold leading-snug text-[#B88A00] hover:text-[#111] transition-colors">
-                                Explore <span className="whitespace-nowrap">{r.to}&nbsp;<span aria-hidden>→</span></span>
-                              </a>
-                            )}
                           </div>
                           <button
                             onClick={() => onBook(r)}

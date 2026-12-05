@@ -581,6 +581,8 @@ img.vehicle-photo {
   padding: 10px 12px;
 }
 img.vehicle-photo--thumb { padding: 3px; }
+/* Booking pages: the frame takes the photo's own shape, so no padding or backdrop bands. */
+img.vehicle-photo--hero { padding: 0; background: transparent; }
 /* The fleet card zooms its photo on hover; with the whole car visible that
    pushes the ends back out of frame, so keep it still. */
 .group:hover img.vehicle-photo { transform: none !important; }
