@@ -491,11 +491,6 @@ export const BLOGS = [
         "fontWeight": "font-bold"
       },
       {
-        "type": "p",
-        "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Approximate distance from Bangalore:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> 50–60 km </span>",
-        "fontWeight": "font-normal"
-      },
-      {
         "type": "image",
         "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796471966/noiz5c9y3omzjfvffcxh.webp",
         "alt": "Majestic rocky hills and lush green landscapes of Savandurga, a scenic nature and trekking destination near Bangalore, Karnataka.",
@@ -508,6 +503,11 @@ export const BLOGS = [
         "filename": "Savandurga – A Nature Escape Near Bangalore (2).png",
         "fileFormat": "PNG",
         "fileSize": "2699.5 KB"
+      },
+      {
+        "type": "p",
+        "text": "<span style=\"font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; font-weight: 700; vertical-align: baseline;\">Approximate distance from Bangalore:</span><span style=\"font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\"> 50–60 km </span><br>",
+        "fontWeight": "font-normal"
       },
       {
         "type": "p",
@@ -570,7 +570,7 @@ export const BLOGS = [
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796367434/yi77gb1xh3mjcr26d8ag.webp",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796472951/nbzyzmjopslnabwrm8bs.webp",
         "alt": "Ancient temple architecture and rich cultural heritage of Lepakshi, a popular heritage road trip destination from Bangalore.",
         "title": "",
         "caption": "",
@@ -578,9 +578,9 @@ export const BLOGS = [
         "alignment": "center",
         "imgWidth": "100%",
         "imgHeight": "",
-        "filename": "Lepakshi – A Heritage & Temple Road Trip.png",
+        "filename": "Lepakshi – A Heritage & Temple Road Trip (2).png",
         "fileFormat": "PNG",
-        "fileSize": "2869.8 KB"
+        "fileSize": "2658.1 KB"
       },
       {
         "type": "p",
@@ -633,7 +633,7 @@ export const BLOGS = [
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796367514/jregc57unflrs20qymvo.webp",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796472075/gpl26gwaqt6tsk7gsr2h.webp",
         "alt": "Scenic green hills and peaceful winter landscapes of Yelagiri, a relaxing hill station getaway from Bangalore, Tamil Nadu.",
         "title": "",
         "caption": "",
@@ -641,9 +641,9 @@ export const BLOGS = [
         "alignment": "center",
         "imgWidth": "100%",
         "imgHeight": "",
-        "filename": "Yelagiri – A Relaxing Winter Hill Station.png",
+        "filename": "Yelagiri Escape with Abhi Cabs.png",
         "fileFormat": "PNG",
-        "fileSize": "3137.3 KB"
+        "fileSize": "2595.8 KB"
       },
       {
         "type": "p",
