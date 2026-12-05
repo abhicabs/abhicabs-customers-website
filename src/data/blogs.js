@@ -290,7 +290,7 @@ export const BLOGS = [
       },
       {
         "type": "image",
-        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796456203/mgfrtrhb2qmpqmu4g78t.webp",
+        "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796457188/itz9eb3tdyd4ftdamyxr.webp",
         "alt": "Lush green hills and scenic landscapes of Sakleshpur, a peaceful winter nature getaway from Bangalore, Karnataka.",
         "title": "",
         "caption": "",
@@ -298,9 +298,9 @@ export const BLOGS = [
         "alignment": "center",
         "imgWidth": "100%",
         "imgHeight": "",
-        "filename": "Sakleshpur Sunrise Nature Getaway.png",
+        "filename": "Sakleshpur – A Peaceful Nature Getaway.png",
         "fileFormat": "PNG",
-        "fileSize": "2741.2 KB"
+        "fileSize": "2621.3 KB"
       },
       {
         "type": "p",
@@ -439,11 +439,6 @@ export const BLOGS = [
         "fontWeight": "font-bold"
       },
       {
-        "type": "p",
-        "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:700;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Approximate distance from Bangalore:</span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> 50–60 km </span>",
-        "fontWeight": "font-normal"
-      },
-      {
         "type": "image",
         "src": "https://res.cloudinary.com/er18lysb/image/upload/v1796456790/urgb41vg8enis7zggbqw.webp",
         "alt": "Rocky hills and scenic green countryside in Ramanagara, a popular weekend getaway near Bangalore, Karnataka.",
@@ -456,6 +451,11 @@ export const BLOGS = [
         "filename": "Ramanagara – Rocky Hills & Scenic Countryside.png",
         "fileFormat": "PNG",
         "fileSize": "2621.3 KB"
+      },
+      {
+        "type": "p",
+        "text": "<span style=\"font-weight: 700; font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\">Approximate distance from Bangalore:</span><span style=\"font-family: Arial, sans-serif; font-variant: normal; background-color: transparent; font-size: 11pt; vertical-align: baseline;\"> 50–60 km \n</span>",
+        "fontWeight": "font-normal"
       },
       {
         "type": "p",
