@@ -21,7 +21,7 @@ import { useSelector } from "react-redux";
 import { usePageContext } from "vike-react/usePageContext";
 import { selectBooking, selectActiveBooking } from "../../src/store/slices/bookingSlice";
 import { useToast } from "../../src/hooks/useToast";
-import { getBooking, getBookingSummary, getCancellationQuote, cancelBooking } from "../../src/api/services/bookings";
+import { getBooking, getBookingByNumber, getBookingSummary, getCancellationQuote, cancelBooking } from "../../src/api/services/bookings";
 import { fmtINR } from "../../src/data/mockData";
 import { API_BASE_URL, USE_MOCK } from "../../src/api/config";
 import { getAccessToken } from "../../src/api/tokens";
@@ -72,19 +72,44 @@ export default function Page() {
   const toast       = useToast();
 
   const [realBooking, setRealBooking] = useState(null);
+  // The link can carry the booking NUMBER ("ABH-2026-001300") or its UUID. The
+  // booking, summary and live-tracking endpoints only take the UUID — asking
+  // them with a number was the 400 in the console — so a number is looked up
+  // once and everything below uses the UUID it resolves to (trackId).
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(bookingId || ""));
+  const [trackId, setTrackId] = useState(isUuid ? bookingId : null);
   // Driver/vehicle assignment + last-known live GPS fix, from the summary
   // aggregate endpoint (GET /bookings/:id/summary) — the backend already
   // computes this; the customer app just wasn't calling it.
   const [allocation,  setAllocation]  = useState(null);
   const [liveLocation, setLiveLocation] = useState(null); // { lat, lng, at }
   const [loading,     setLoading]     = useState(!!bookingId);
+  // The page is prerendered without a ?b= (so the server's HTML is the "not
+  // found" view) while the browser starts out loading — React refused that
+  // mismatch (error #418). Both now show the loading view until mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const socketRef = useRef(null);
   const pollRef   = useRef(null);
 
+  useEffect(() => {
+    if (!bookingId || isUuid) return;
+    let gone = false;
+    getBookingByNumber(bookingId)
+      .then((data) => {
+        const b = data?.booking || data;
+        if (gone || !b) return;
+        setRealBooking(b);
+        if (b.id) setTrackId(b.id); else setLoading(false);
+      })
+      .catch(() => { if (!gone) setLoading(false); });
+    return () => { gone = true; };
+  }, [bookingId, isUuid]);
+
   // ── REST fetch ─────────────────────────────────────────────────────────────
   function fetchBooking() {
-    if (!bookingId) return;
-    getBooking(bookingId)
+    if (!trackId) return;
+    getBooking(trackId)
       .then((data) => {
         const b = data?.booking || data;
         setRealBooking(b);
@@ -95,8 +120,8 @@ export default function Page() {
 
   // Pulls the aggregate (driver name/phone, vehicle, last GPS fix) in one call.
   function fetchSummary() {
-    if (!bookingId || USE_MOCK) return;
-    getBookingSummary(bookingId)
+    if (!trackId || USE_MOCK) return;
+    getBookingSummary(trackId)
       .then((data) => {
         if (!data) return;
         if (data.booking) setRealBooking(data.booking);
@@ -114,7 +139,7 @@ export default function Page() {
 
   // ── Socket + polling setup ─────────────────────────────────────────────────
   useEffect(() => {
-    if (!bookingId) { setLoading(false); return; }
+    if (!trackId) { if (!bookingId) setLoading(false); return; }
 
     fetchBooking();
     fetchSummary();
@@ -143,14 +168,14 @@ export default function Page() {
 
         socket.on("connect", () => {
           // Join the booking room so we receive updates for this specific booking
-          socket.emit("booking:watch", bookingId, (ack) => {
+          socket.emit("booking:watch", trackId, (ack) => {
             if (!ack?.ok) console.warn("[tracking] booking:watch ack failed", ack);
           });
         });
 
         // ── Live trip status update ───────────────────────────────────────
         socket.on("trip:status", (payload) => {
-          if (payload.bookingId !== bookingId) return;
+          if (payload.bookingId !== trackId) return;
           setRealBooking((prev) => prev ? { ...prev, status: payload.status } : prev);
 
           // Show a toast for meaningful status changes.
@@ -173,7 +198,7 @@ export default function Page() {
 
         // ── Driver allocated ──────────────────────────────────────────────
         socket.on("booking:allocated", (payload) => {
-          if (payload.bookingId !== bookingId) return;
+          if (payload.bookingId !== trackId) return;
           setRealBooking((prev) => prev ? { ...prev, status: "ALLOCATED" } : prev);
           toast.success("Booking confirmed — driver on the way!", { duration: 5000 });
           // Refetch the summary to pick up driver name/phone/vehicle once the
@@ -186,13 +211,13 @@ export default function Page() {
         // while this booking is being watched. Only relevant once a driver
         // is on the trip, which the backend already gates on its side.
         socket.on("trip:location", (payload) => {
-          if (payload.bookingId !== bookingId) return;
+          if (payload.bookingId !== trackId) return;
           setLiveLocation({ lat: payload.lat, lng: payload.lng, at: payload.at });
         });
 
         // ── Payment received ──────────────────────────────────────────────
         socket.on("payment:received", (payload) => {
-          if (payload.bookingId !== bookingId) return;
+          if (payload.bookingId !== trackId) return;
           toast.success(`Payment of ₹${payload.amount} received.`, { duration: 5000 });
         });
 
@@ -208,37 +233,15 @@ export default function Page() {
     return () => {
       cancelled = true;
       if (socketRef.current) {
-        socketRef.current.emit("booking:unwatch", bookingId);
+        socketRef.current.emit("booking:unwatch", trackId);
         socketRef.current.disconnect();
         socketRef.current = null;
       }
       clearInterval(pollRef.current);
     };
-  }, [bookingId]);
+  }, [trackId]);
 
   const localBooking = localById || localActive;
-
-  if (loading) {
-    return (
-      <p className="text-center py-16 text-text-secondary">Loading trip status…</p>
-    );
-  }
-
-  if (!realBooking && !localBooking) {
-    return (
-      <section className="py-11">
-        <div className="max-w-[520px] mx-auto px-6">
-          <StateBlock
-            tone="empty"
-            icon={<IconPin className="w-6.5 h-6.5" />}
-            title="No active trip to track"
-            description="Open live tracking from an upcoming booking in My Booking."
-            action={<Button href="/my-booking">Go to My Booking</Button>}
-          />
-        </div>
-      </section>
-    );
-  }
 
   const pickup       = realBooking?.pickupAddress || localBooking?.pickup;
   const drop         = realBooking?.dropAddress   || localBooking?.drop;
@@ -316,6 +319,31 @@ export default function Page() {
     } finally {
       setCancelLoading(false);
     }
+  }
+
+  // The loading / nothing-to-track screens come AFTER every hook above. They
+  // used to sit before useState/useEffect calls, so the page rendered fewer
+  // hooks while loading than once loaded — React crashed (errors #300/#310).
+  if (loading || !mounted) {
+    return (
+      <p className="text-center py-16 text-text-secondary">Loading trip status…</p>
+    );
+  }
+
+  if (!realBooking && !localBooking) {
+    return (
+      <section className="py-11">
+        <div className="max-w-[520px] mx-auto px-6">
+          <StateBlock
+            tone="empty"
+            icon={<IconPin className="w-6.5 h-6.5" />}
+            title="No active trip to track"
+            description="Open live tracking from an upcoming booking in My Booking."
+            action={<Button href="/my-booking">Go to My Booking</Button>}
+          />
+        </div>
+      </section>
+    );
   }
 
   return (

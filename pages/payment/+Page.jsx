@@ -12,7 +12,7 @@ function estimatedArrival(date, time, durationMin) {
   dt.setMinutes(dt.getMinutes() + Number(durationMin));
   return dt;
 }
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { navigate } from "vike/client/router";
 import { selectSelectedCab } from "../../src/store/slices/selectionSlice";
@@ -170,7 +170,14 @@ export default function Page() {
     `Pay ${fmtINR(payNowAmount)}`;
 
   // ── confirmAndPay — called at most ONCE ───────────────────────────────────
-  const confirmAndPay = useCallback(async () => {
+  // A plain function, NOT useCallback: it is declared after the early returns
+  // above, and a hook there renders a different number of hooks when the page
+  // switches between the empty state and the form (React error #300 — the page
+  // crashed when the cart cleared after booking). It is guarded by
+  // bookingFiredRef, so it still runs at most once, and as a plain function it
+  // always sees the current details instead of a copy from the last
+  // paymentMode change.
+  const confirmAndPay = async () => {
     // Hard guard — if already fired, do nothing
     if (bookingFiredRef.current) return;
     bookingFiredRef.current = true;
@@ -397,7 +404,7 @@ export default function Page() {
       toast(err.message || "Something went wrong. Please try again.", "error");
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paymentMode]);
+  };
 
   return (
     <main style={{ maxWidth: 1120, margin: "0 auto", padding: "24px 22px 60px" }}>

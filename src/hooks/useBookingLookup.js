@@ -96,6 +96,11 @@ export default function useBookingLookup(bookingId) {
   useEffect(() => {
     if (localBooking || !bookingId) { setRemoteStatus("skip"); return; }
     let cancelled = false;
+    // A booking number (e.g. "ABH-2026-001300") goes straight to the by-number
+    // lookup: GET /bookings/:id only takes the internal UUID, and asking it with
+    // a number just logged a 400 in the console before the fallback ran.
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(bookingId));
+    if (!isUuid) { fallbackByNumber(); return () => { cancelled = true; }; }
     getBooking(bookingId)
       .then((data) => { if (!cancelled && data) { setRemoteBooking(normaliseRealBooking(data)); setRemoteStatus("ready"); } else if (!cancelled) fallbackByNumber(); })
       .catch(() => { if (!cancelled) fallbackByNumber(); });

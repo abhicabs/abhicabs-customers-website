@@ -22,10 +22,12 @@ export function printHtmlDocument(html, fileName = "AbhiCabs-Document") {
 
   const doc = frame.contentDocument || frame.contentWindow?.document;
   if (!doc) { frame.remove(); return false; }
-  // Print with backgrounds/colours and A4 margins; keep the page title as the file name.
+  // Print with backgrounds/colours on A4; keep the page title as the file name.
   const withPrintCss = String(html).replace(
     /<\/head>/i,
-    `<style>@page{size:A4;margin:10mm}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head>`
+    // margin:0 on the page leaves the browser no room for its own header/footer
+    // (web address, date, "1/2"); the document's margin goes on the body instead.
+    `<style>@page{size:A4;margin:0}@media print{html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:12mm 10mm !important;margin:0 !important}}</style></head>`
   );
   doc.open();
   doc.write(withPrintCss);

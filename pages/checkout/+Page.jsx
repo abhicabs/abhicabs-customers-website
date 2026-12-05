@@ -649,11 +649,15 @@ export default function Page() {
     // invented: a fabricated `guest.<phone>@placeholder.local` reached the
     // admin looking like a real address, so any mail sent to it bounced and
     // the record was worse than simply having no email at all.
-    if (!isAuthenticated()) {
+    // The backend's register REQUIRES an email; without one the call was always
+    // refused (400 "Invalid request data", logged as a warning on every guest
+    // checkout with no email). Skip it then — the booking goes through as a
+    // guest regardless.
+    if (!isAuthenticated() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       try {
         await authApi.register({
           name: fullName.trim(),
-          email: email.trim() || undefined,
+          email: email.trim(),
           phone: mobile.trim(),
         });
         // Silently succeed — no toast needed, guest just continues to payment

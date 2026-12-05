@@ -105,9 +105,15 @@ function toBookingRequest(p) {
     }
   }
 
-  // Special requests from notes field
-  if (p.notes) {
-    body.specialRequests = p.notes;
+  // Special instructions for the driver, printed on the ticket. The pickup
+  // landmark typed at checkout goes with them — the booking has no field of its
+  // own for it, and without this it was never sent at all.
+  const instructions = [
+    p.landmark && String(p.landmark).trim() ? `Landmark: ${String(p.landmark).trim()}` : null,
+    p.notes && String(p.notes).trim() ? String(p.notes).trim() : null,
+  ].filter(Boolean).join(" · ");
+  if (instructions) {
+    body.specialRequests = instructions.slice(0, 1000);
   }
 
   // Passenger contact. REQUIRED for a guest booking — the backend rejects a
