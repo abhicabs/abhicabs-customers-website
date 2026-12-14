@@ -742,7 +742,7 @@ export const BLOGS = [
       },
       {
         "type": "p",
-        "text": "Planning a <strong>weekend getaway from Bangalore</strong>? Make your journey comfortable with <strong>Abhi Cabs 24×7</strong>. Choose from sedans, SUVs and spacious vehicles with verified drivers for a hassle-free trip. Explore<span style=\"font-weight: bold;\"> <a href=\"https://abhicabs24x7.com/our-vehicles\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\" style=\"color: rgb(245, 166, 35);\">our vehicles</a></span> and book your next road trip with ease.",
+        "text": "Planning a <strong>weekend getaway from Bangalore</strong>? Please <a href=\"https://abhicabs24x7.com/contact\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\" style=\"color: rgb(245, 166, 35);\">Contact&nbsp;Abhi Cabs 24×7.</a>",
         "fontWeight": "font-normal"
       },
       {
