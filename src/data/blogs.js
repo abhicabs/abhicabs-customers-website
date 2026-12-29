@@ -3,7 +3,7 @@ export const BLOGS = [
     "id": 1,
     "slug": "best-places-to-visit-near-bangalore-in-december-january-winter-travel-guide",
     "category": "Cab Services",
-    "title": "10 Best Places to Visit Near Bangalore in December & January",
+    "title": "10 Best Places to Visit Near Bangalore in December & January| Abhicabs24*7",
     "headline": "Best Places to Visit Near Bangalore in December & January – Winter Travel Guide",
     "description": "Discover the 10 best places to visit near Bangalore in December and January, including distances, weekend getaways and travel tips. Book a cab with Abhi Cabs 24*7.",
     "date": "Dec 2, 2026",
