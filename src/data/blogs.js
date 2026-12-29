@@ -53,6 +53,83 @@ export const BLOGS = [
         "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Planning a journey with family or friends? Explore comfortable cars and</span><a href=\"https://abhicabs24x7.com/round-trip-cabs\" style=\"text-decoration: none; color: rgb(245, 166, 35);\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\"><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> </span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#1155cc;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:underline;-webkit-text-decoration-skip:none;text-decoration-skip-ink:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">round-trip car rental services</span></a><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> with experienced, verified drivers.</span>",
         "fontWeight": "font-normal"
       },
+       {
+        "type": "h2",
+        "text": "Best Winter Getaways Near Bangalore – Quick Comparison",
+        "fontWeight": "font-bold"
+      },
+      {
+        "type": "table",
+        "headers": [
+          "Destination",
+          "Approximate Distance",
+          "Recommended Trip"
+        ],
+        "rows": [
+          [
+            "Nandi Hills",
+            "60 km",
+            "Half Day/ 1 Day"
+          ],
+          [
+            "Mysore",
+            "145 km",
+            "1-2 Days"
+          ],
+          [
+            "Coorg",
+            "260-280 km",
+            "2-3 Days"
+          ],
+          [
+            "Chikkamagaluru",
+            "240-260 km",
+            "2-3 Days"
+          ],
+          [
+            "Sakleshpur",
+            "220-240 km",
+            "2 Days"
+          ],
+          [
+            "Shivanasamudra",
+            "130-150 km",
+            "1 Day"
+          ],
+          [
+            "Ramanagara",
+            "50-60 km",
+            "Half Day/ 1 Day"
+          ],
+          [
+            "Savandurga",
+            "50-60 km",
+            "Half Day/ 1 Day"
+          ],
+          [
+            "Lepakshi",
+            "120-130 km",
+            "1 Day"
+          ],
+          [
+            "Yelagiri",
+            "160-180 km",
+            "1-2 Day"
+          ]
+        ],
+        "themed": false
+      },
+      {
+        "type": "p",
+        "text": "<span id=\"docs-internal-guid-891ca022-7fff-4478-913f-f78b96bd210d\"><span style=\"font-size: 11pt; font-family: Arial, sans-serif; color: rgb(0, 0, 0); background-color: transparent; font-style: italic; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Distances are approximate from central Bangalore and may vary depending on your pickup location and chosen road.</span></span>",
+        "fontWeight": "font-normal"
+      },
+      {
+        "type": "p",
+        "text": "Planning a <strong>weekend getaway from Bangalore</strong>? Please <a href=\"https://abhicabs24x7.com/contact\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\" style=\"color: rgb(245, 166, 35);\">Contact&nbsp;Abhi Cabs 24×7.</a>",
+        "fontWeight": "font-normal"
+      },
+      
       {
         "type": "h2",
         "text": "10 Best Places to Visit Near Bangalore in December & January",
@@ -669,82 +746,7 @@ export const BLOGS = [
         "text": "<span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Planning a weekend holiday? Explore</span><a href=\"https://abhicabs24x7.com/round-trip-cabs\" style=\"text-decoration: none; color: rgb(245, 166, 35);\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\"><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> </span><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#1155cc;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:underline;-webkit-text-decoration-skip:none;text-decoration-skip-ink:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\">Abhi Cabs 24×7 round-trip car rentals</span></a><span style=\"font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;font-weight:400;font-style:normal;font-variant:normal;text-decoration:none;vertical-align:baseline;white-space:pre;white-space:pre-wrap;\"> for supported destinations.</span>",
         "fontWeight": "font-normal"
       },
-      {
-        "type": "h2",
-        "text": "Best Winter Getaways Near Bangalore – Quick Comparison",
-        "fontWeight": "font-bold"
-      },
-      {
-        "type": "table",
-        "headers": [
-          "Destination",
-          "Approximate Distance",
-          "Recommended Trip"
-        ],
-        "rows": [
-          [
-            "Nandi Hills",
-            "60 km",
-            "Half Day/ 1 Day"
-          ],
-          [
-            "Mysore",
-            "145 km",
-            "1-2 Days"
-          ],
-          [
-            "Coorg",
-            "260-280 km",
-            "2-3 Days"
-          ],
-          [
-            "Chikkamagaluru",
-            "240-260 km",
-            "2-3 Days"
-          ],
-          [
-            "Sakleshpur",
-            "220-240 km",
-            "2 Days"
-          ],
-          [
-            "Shivanasamudra",
-            "130-150 km",
-            "1 Day"
-          ],
-          [
-            "Ramanagara",
-            "50-60 km",
-            "Half Day/ 1 Day"
-          ],
-          [
-            "Savandurga",
-            "50-60 km",
-            "Half Day/ 1 Day"
-          ],
-          [
-            "Lepakshi",
-            "120-130 km",
-            "1 Day"
-          ],
-          [
-            "Yelagiri",
-            "160-180 km",
-            "1-2 Day"
-          ]
-        ],
-        "themed": false
-      },
-      {
-        "type": "p",
-        "text": "<span id=\"docs-internal-guid-891ca022-7fff-4478-913f-f78b96bd210d\"><span style=\"font-size: 11pt; font-family: Arial, sans-serif; color: rgb(0, 0, 0); background-color: transparent; font-style: italic; font-variant: normal; vertical-align: baseline; white-space: pre-wrap;\">Distances are approximate from central Bangalore and may vary depending on your pickup location and chosen road.</span></span>",
-        "fontWeight": "font-normal"
-      },
-      {
-        "type": "p",
-        "text": "Planning a <strong>weekend getaway from Bangalore</strong>? Please <a href=\"https://abhicabs24x7.com/contact\" target=\"_blank\" rel=\"noopener noreferrer\" data-styled=\"1\" style=\"color: rgb(245, 166, 35);\">Contact&nbsp;Abhi Cabs 24×7.</a>",
-        "fontWeight": "font-normal"
-      },
+     
       {
         "type": "h2",
         "text": "About Abhi Cabs 24×7 – Your Travel Partner for Winter Road Trips",
