@@ -150,15 +150,15 @@ export default function Header() {
                 24/7 Assistance
               </span>
 
-              <m.button
-                onClick={() => toast("App download coming soon!", "success")}
-                whileHover={{ y: -1 }}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: "spring", stiffness: 400, damping: 22 }}
-                className="ml-3 px-4 py-1.5 rounded-full bg-primary text-brand-black font-bold text-[12px] border-none cursor-pointer hover:!bg-[#FFB300] shadow-[0_2px_8px_rgba(255,213,79,.35)]"
-              >
-                Download App
-              </m.button>
+<m.a
+  href="/app"
+  whileHover={{ y: -1 }}
+  whileTap={{ scale: 0.96 }}
+  transition={{ type: "spring", stiffness: 400, damping: 22 }}
+  className="ml-3 px-4 py-1.5 rounded-full bg-primary text-brand-black font-bold text-[12px] no-underline cursor-pointer hover:!bg-[#FFB300] shadow-[0_2px_8px_rgba(255,213,79,.35)] inline-block"
+>
+  Download App
+</m.a>
             </div>
 
             {/* Mobile: the phone numbers are hidden, so keep one tap-to-call */}
